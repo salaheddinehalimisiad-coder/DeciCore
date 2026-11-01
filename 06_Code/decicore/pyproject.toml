@@ -1,0 +1,64 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "decicore"
+version = "0.1.0"
+description = "DeciCore — logiciel générique d'aide à la décision multicritère (TP MOAD, EMP)"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "EOC Halimi Mohamed Salah Eddine" }, { name = "EOC Mehalaein Souha Djihane" }]
+# Cœur de calcul : aucune dépendance graphique (ADR-01). Réutilisable dans le PFE.
+dependencies = [
+    "numpy>=2.1",
+    "pandas>=2.2",
+    "SQLAlchemy>=2.0",
+    "openpyxl>=3.1",
+]
+
+[project.optional-dependencies]
+app = ["PySide6>=6.8", "plotly>=6.0", "matplotlib>=3.9", "reportlab>=4.2"]
+dev = ["pytest>=8.3", "pytest-cov>=6.0", "ruff>=0.8", "mypy>=1.13", "pymcdm>=1.4", "types-openpyxl"]
+
+[project.scripts]
+decicore = "mcda_app.main:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+mcda_app = ["resources/*"]
+
+[tool.pytest.ini_options]
+filterwarnings = ["ignore::UserWarning:pymcdm.*"]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.coverage.run]
+source = ["mcda_core"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "SIM", "PL"]
+ignore = ["PLR2004"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+packages = ["mcda_core", "mcda_app"]
+mypy_path = "src"
+
+[[tool.mypy.overrides]]
+# l'interface hérite de classes Qt sans annotations complètes : strict, sauf ce point
+module = ["mcda_app.*"]
+disallow_subclassing_any = false
+disallow_untyped_calls = false
+
+[tool.ruff.lint.per-file-ignores]
+"src/mcda_app/theme.py" = ["E501"]
+"src/mcda_app/icons.py" = ["E501"]

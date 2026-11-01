@@ -1,0 +1,60 @@
+digraph CL {
+  rankdir=TB; newrank=true; nodesep=0.35; ranksep=0.6; fontname="Arial";
+  node[shape=plain,fontname="Arial",fontsize=10]; edge[fontname="Arial",fontsize=9];
+  compound=true; label="Diagramme de classes (2/2) — Logique métier MCDA"; labelloc=t; fontsize=16;
+subgraph "cluster_prep" { label="validation · normalization · weighting"; style="rounded,dashed"; color="#888888"; fontsize=12;
+"Normalizer" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#fff2cc" color="#555555"><tr><td align="center"><i>«abstract»</i><br/><b><i>Normalizer</i></b></td></tr><tr><td align="left" sides="t"> </td></tr><tr><td align="left" sides="t">+ normalize(m, dirs): ndarray<br align="left"/></td></tr></table>>];
+"MinMax / Vector / Sum / Max" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#fff2cc" color="#555555"><tr><td align="center"><b>MinMax / Vector / Sum / Max</b></td></tr><tr><td align="left" sides="t"> </td></tr><tr><td align="left" sides="t"> </td></tr></table>>];
+"WeightingStrategy" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#fff2cc" color="#555555"><tr><td align="center"><i>«abstract»</i><br/><b><i>WeightingStrategy</i></b></td></tr><tr><td align="left" sides="t"> </td></tr><tr><td align="left" sides="t">+ compute(problem): ndarray<br align="left"/></td></tr></table>>];
+"Direct / Entropy" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#fff2cc" color="#555555"><tr><td align="center"><b>Direct / Entropy</b></td></tr><tr><td align="left" sides="t"> </td></tr><tr><td align="left" sides="t"> </td></tr></table>>];
+"AHPWeighting" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#fff2cc" color="#555555"><tr><td align="center"><b>AHPWeighting</b></td></tr><tr><td align="left" sides="t">+ pairwise: ndarray<br align="left"/></td></tr><tr><td align="left" sides="t">+ consistency_ratio(): float<br align="left"/></td></tr></table>>];
+"Validator" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#fff2cc" color="#555555"><tr><td align="center"><b>Validator</b></td></tr><tr><td align="left" sides="t">+ rules: list[ValidationRule]<br align="left"/></td></tr><tr><td align="left" sides="t">+ validate(problem): ValidationReport<br align="left"/></td></tr></table>>];
+"ValidationRule" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#fff2cc" color="#555555"><tr><td align="center"><i>«abstract»</i><br/><b><i>ValidationRule</i></b></td></tr><tr><td align="left" sides="t">+ code: str<br align="left"/>+ level: Level<br align="left"/></td></tr><tr><td align="left" sides="t">+ check(problem): list[Issue]<br align="left"/></td></tr></table>>];
+"ValidationReport" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#fff2cc" color="#555555"><tr><td align="center"><b>ValidationReport</b></td></tr><tr><td align="left" sides="t">+ issues: list[Issue]<br align="left"/></td></tr><tr><td align="left" sides="t">+ is_blocking(): bool<br align="left"/></td></tr></table>>];
+}
+subgraph "cluster_methods" { label="mcda_core.methods"; style="rounded,dashed"; color="#888888"; fontsize=12;
+"MCDAMethod" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#d5e8d4" color="#555555"><tr><td align="center"><i>«abstract»</i><br/><b><i>MCDAMethod</i></b></td></tr><tr><td align="left" sides="t">+ name: str<br align="left"/>+ params: dict<br align="left"/></td></tr><tr><td align="left" sides="t">+ solve(matrix, weights, dirs): MethodResult<br align="left"/>+ validate_params()<br align="left"/></td></tr></table>>];
+"SAW" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#d5e8d4" color="#555555"><tr><td align="center"><b>SAW</b></td></tr><tr><td align="left" sides="t"> </td></tr><tr><td align="left" sides="t">+ solve(...)<br align="left"/></td></tr></table>>];
+"TOPSIS" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#d5e8d4" color="#555555"><tr><td align="center"><b>TOPSIS</b></td></tr><tr><td align="left" sides="t"> </td></tr><tr><td align="left" sides="t">+ solve(...)<br align="left"/></td></tr></table>>];
+"AHP" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#d5e8d4" color="#555555"><tr><td align="center"><b>AHP</b></td></tr><tr><td align="left" sides="t"> </td></tr><tr><td align="left" sides="t">+ solve(...)<br align="left"/></td></tr></table>>];
+"ElectreII" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#d5e8d4" color="#555555"><tr><td align="center"><b>ElectreII</b></td></tr><tr><td align="left" sides="t">+ c_minus, c_zero, c_plus: float<br align="left"/>+ d1, d2: float<br align="left"/></td></tr><tr><td align="left" sides="t">+ concordance(): ndarray<br align="left"/>+ discordance(): ndarray<br align="left"/>+ strong_weak_outranking()<br align="left"/>+ descending_preorder()<br align="left"/>+ ascending_preorder()<br align="left"/></td></tr></table>>];
+"PrometheeII" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#d5e8d4" color="#555555"><tr><td align="center"><b>PrometheeII</b></td></tr><tr><td align="left" sides="t"> </td></tr><tr><td align="left" sides="t">+ preference_matrix()<br align="left"/>+ flows(): (phi+, phi-, phi)<br align="left"/></td></tr></table>>];
+"MethodRegistry" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#d5e8d4" color="#555555"><tr><td align="center"><i>«singleton»</i><br/><b>MethodRegistry</b></td></tr><tr><td align="left" sides="t">+ _methods: dict[str, type]<br align="left"/></td></tr><tr><td align="left" sides="t">+ register(cls)<br align="left"/>+ get(name): MCDAMethod<br align="left"/>+ all(): list<br align="left"/></td></tr></table>>];
+"MethodResult" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#d5e8d4" color="#555555"><tr><td align="center"><i>«dataclass»</i><br/><b>MethodResult</b></td></tr><tr><td align="left" sides="t">+ method: str<br align="left"/>+ scores: ndarray<br align="left"/>+ ranking: Ranking<br align="left"/>+ steps: dict[str, ndarray]<br align="left"/>+ params: dict<br align="left"/></td></tr><tr><td align="left" sides="t"> </td></tr></table>>];
+"Ranking" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#d5e8d4" color="#555555"><tr><td align="center"><i>«dataclass»</i><br/><b>Ranking</b></td></tr><tr><td align="left" sides="t">+ order: list[str]<br align="left"/></td></tr><tr><td align="left" sides="t">+ rank_of(alt): int<br align="left"/></td></tr></table>>];
+}
+subgraph "cluster_analysis" { label="aggregation · sensitivity · recommendation"; style="rounded,dashed"; color="#888888"; fontsize=12;
+"Comparator" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#f8cecc" color="#555555"><tr><td align="center"><b>Comparator</b></td></tr><tr><td align="left" sides="t"> </td></tr><tr><td align="left" sides="t">+ run_all(problem, methods): ComparisonResult<br align="left"/></td></tr></table>>];
+"ComparisonResult" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#f8cecc" color="#555555"><tr><td align="center"><b>ComparisonResult</b></td></tr><tr><td align="left" sides="t">+ results: list[MethodResult]<br align="left"/></td></tr><tr><td align="left" sides="t">+ rank_table(): DataFrame<br align="left"/>+ spearman(): ndarray<br align="left"/>+ kendall(): ndarray<br align="left"/></td></tr></table>>];
+"RankAggregator" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#f8cecc" color="#555555"><tr><td align="center"><i>«abstract»</i><br/><b><i>RankAggregator</i></b></td></tr><tr><td align="left" sides="t"> </td></tr><tr><td align="left" sides="t">+ aggregate(results): Ranking<br align="left"/></td></tr></table>>];
+"MeanRank / Borda / Copeland" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#f8cecc" color="#555555"><tr><td align="center"><b>MeanRank / Borda / Copeland</b></td></tr><tr><td align="left" sides="t"> </td></tr><tr><td align="left" sides="t"> </td></tr></table>>];
+"SensitivityAnalyzer" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#f8cecc" color="#555555"><tr><td align="center"><b>SensitivityAnalyzer</b></td></tr><tr><td align="left" sides="t"> </td></tr><tr><td align="left" sides="t">+ vary_weight(c, range)<br align="left"/>+ critical_weight(c): float<br align="left"/></td></tr></table>>];
+"RobustnessAnalyzer" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#f8cecc" color="#555555"><tr><td align="center"><b>RobustnessAnalyzer</b></td></tr><tr><td align="left" sides="t">+ n_samples: int<br align="left"/></td></tr><tr><td align="left" sides="t">+ monte_carlo(): RobustnessResult<br align="left"/>+ stability_index(): float<br align="left"/></td></tr></table>>];
+"Recommender" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#f8cecc" color="#555555"><tr><td align="center"><b>Recommender</b></td></tr><tr><td align="left" sides="t"> </td></tr><tr><td align="left" sides="t">+ recommend(cmp, rob): Recommendation<br align="left"/></td></tr></table>>];
+"Recommendation" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#f8cecc" color="#555555"><tr><td align="center"><i>«dataclass»</i><br/><b>Recommendation</b></td></tr><tr><td align="left" sides="t">+ best: Alternative<br align="left"/>+ consensus: float<br align="left"/>+ stability: float<br align="left"/>+ text: str<br align="left"/></td></tr><tr><td align="left" sides="t"> </td></tr></table>>];
+}
+"Validator"->"ValidationRule" [dir=back,arrowtail=odiamond,arrowhead=none,headlabel="1..*",taillabel=""];
+"MethodRegistry"->"MCDAMethod" [dir=back,arrowtail=odiamond,arrowhead=none,headlabel="",taillabel=""];
+"MethodResult"->"Ranking" [dir=back,arrowtail=diamond,arrowhead=none,headlabel="",taillabel=""];
+"ComparisonResult"->"MethodResult" [dir=back,arrowtail=odiamond,arrowhead=none,headlabel="2..*",taillabel=""];
+"MCDAMethod"->"SAW" [dir=back,arrowtail=empty];
+"MCDAMethod"->"TOPSIS" [dir=back,arrowtail=empty];
+"MCDAMethod"->"AHP" [dir=back,arrowtail=empty];
+"MCDAMethod"->"ElectreII" [dir=back,arrowtail=empty];
+"MCDAMethod"->"PrometheeII" [dir=back,arrowtail=empty];
+"Normalizer"->"MinMax / Vector / Sum / Max" [dir=back,arrowtail=empty];
+"WeightingStrategy"->"Direct / Entropy" [dir=back,arrowtail=empty];
+"WeightingStrategy"->"AHPWeighting" [dir=back,arrowtail=empty];
+"RankAggregator"->"MeanRank / Borda / Copeland" [dir=back,arrowtail=empty];
+"MCDAMethod"->"MethodResult" [style=dashed,arrowhead=vee,color="#777777"];
+"SAW"->"Normalizer" [style=dashed,arrowhead=vee,color="#777777"];
+"TOPSIS"->"Normalizer" [style=dashed,arrowhead=vee,color="#777777"];
+"AHP"->"AHPWeighting" [style=dashed,arrowhead=vee,color="#777777"];
+"Validator"->"ValidationReport" [style=dashed,arrowhead=vee,color="#777777"];
+"Comparator"->"ComparisonResult" [style=dashed,arrowhead=vee,color="#777777"];
+"ComparisonResult"->"RankAggregator" [style=dashed,arrowhead=vee,color="#777777"];
+"SensitivityAnalyzer"->"MCDAMethod" [style=dashed,arrowhead=vee,color="#777777"];
+"RobustnessAnalyzer"->"MCDAMethod" [style=dashed,arrowhead=vee,color="#777777"];
+"Recommender"->"Recommendation" [style=dashed,arrowhead=vee,color="#777777"];
+"Comparator"->"MethodRegistry" [style=dashed,arrowhead=vee,color="#777777"];
+}

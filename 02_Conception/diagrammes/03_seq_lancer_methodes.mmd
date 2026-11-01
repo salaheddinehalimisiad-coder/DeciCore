@@ -1,0 +1,35 @@
+sequenceDiagram
+  autonumber
+  actor U as Décideur
+  participant V as ResultsView (PySide6)
+  participant C as AnalysisController
+  participant W as Worker (QThread)
+  participant Val as Validator
+  participant Reg as MethodRegistry
+  participant M as MCDAMethod
+  participant Cmp as Comparator
+  participant Agg as RankAggregator
+  U->>V: Cocher les méthodes + « Lancer »
+  V->>C: run_methods(selection)
+  C->>W: start(job)
+  W->>Val: validate(problem)
+  Val-->>W: ValidationReport
+  alt erreurs bloquantes
+    W-->>C: report
+    C-->>V: show_errors(report)
+    V-->>U: Panneau d'erreurs (cellule fautive surlignée)
+  else données valides
+    loop pour chaque méthode choisie
+      W->>Reg: get(name)
+      Reg-->>W: instance
+      W->>M: solve(matrix, weights, directions)
+      M-->>W: MethodResult (scores, rangs, étapes)
+    end
+    W->>Cmp: compare(results)
+    Cmp->>Agg: aggregate(results)
+    Agg-->>Cmp: Ranking global
+    Cmp-->>W: ComparisonResult
+    W-->>C: finished(comparison)
+    C-->>V: display(comparison)
+    V-->>U: Tableau comparatif + graphiques
+  end

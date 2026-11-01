@@ -1,0 +1,36 @@
+# Fichier personnel non partagé
+GUIDE_CONCEPTION_ET_LOGIQUE.md
+
+# Environnements virtuels Python (exclus car lourds : ~1.2 Go)
+.venv/
+venv/
+ENV/
+env/
+**/06_Code/decicore/.venv/
+
+# Caches Python et bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+build/
+dist/
+
+# Caches des tests et linters
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Bases de données et logs locaux
+*.db
+*.sqlite3
+verif_log.txt
+*.log
+
+# Fichiers système et IDE
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

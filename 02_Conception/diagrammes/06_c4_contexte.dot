@@ -1,0 +1,7 @@
+digraph C {rankdir=LR; fontname="Arial"; label="C4 — Niveau 1 : Contexte"; labelloc=t; fontsize=16;
+node[shape=box,style="rounded,filled",fontname="Arial",fontcolor=white,fontsize=11,margin="0.25,0.15"]; edge[fontname="Arial",fontsize=10,color="#555555"];
+U[label=<<b>Décideur / Analyste</b><br/><font point-size="9">[Personne]</font><br/>Modélise un problème, lance<br/>les méthodes, lit la recommandation>,fillcolor="#08427b"];
+S[label=<<b>DeciCore</b><br/><font point-size="9">[Système logiciel]</font><br/>Application de bureau Python<br/>d'aide à la décision multicritère>,fillcolor="#1168bd"];
+F[label=<<b>Système de fichiers</b><br/><font point-size="9">[Externe]</font><br/>Excel, CSV, JSON, PDF>,fillcolor="#999999"];
+P[label=<<b>Système de fusion (PFE)</b><br/><font point-size="9">[Externe, futur]</font><br/>Réutilise le moteur mcda_core>,fillcolor="#999999"];
+U->S[label="Utilise\n[interface PySide6]"]; S->F[label="Lit / écrit"]; P->S[label="Importe mcda_core\n[API Python]"];}

@@ -1,0 +1,22 @@
+flowchart TD
+  S((Début)) --> P[Créer / ouvrir un problème]
+  P --> T{Type de problème ?}
+  T -- Multicritère --> AC[Saisir alternatives et critères]
+  AC --> MX[Saisir ou importer la matrice]
+  MX --> W[Définir les poids<br/>direct · AHP · entropie]
+  W --> V{Validation OK ?}
+  V -- Non --> E[Afficher les erreurs] --> MX
+  V -- Oui --> N[Normaliser]
+  N --> M[Lancer les méthodes choisies]
+  M --> C[Comparer + agréger les classements]
+  C --> SA[Analyse de sensibilité et robustesse]
+  T -- Incertitude --> PM[Saisir la matrice des gains]
+  PM --> U[Wald · Maximax · Laplace · Hurwicz · Savage]
+  T -- Risque --> PR[Matrice + probabilités ou arbre]
+  PR --> R[Espérance · roll-back de l'arbre]
+  SA --> RE[Générer la recommandation]
+  U --> RE
+  R --> RE
+  RE --> X{Exporter ?}
+  X -- Oui --> EX[PDF · Excel · JSON] --> F((Fin))
+  X -- Non --> F

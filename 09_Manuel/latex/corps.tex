@@ -1,0 +1,929 @@
+\begin{document}
+
+% ────────────────────────────────────────────────────────────
+% PAGE DE GARDE
+% ────────────────────────────────────────────────────────────
+\begin{titlepage}
+  \thispagestyle{empty}
+  \centering
+
+  % ── République et ministère ───────────────────────────────────
+  {\large \textbf{République Algérienne Démocratique et Populaire}}\\[0.15cm]
+  {\large Ministère de la Défense Nationale}\\[0.15cm]
+  {\large \textbf{École Militaire Polytechnique}}\\[0.1cm]
+  {\large \textit{Chahid Abderrahmane Taleb}}\\[0.6cm]
+
+  % ── Logo de l'école ──────────────────────────────────────────
+  \begin{minipage}{\textwidth}
+    \centering
+    \includegraphics[width=0.25\textwidth]{logo.png}
+    \par
+  \end{minipage}
+  \vspace{0.4cm}
+
+  % ── Ligne décorative ──────────────────────────────────────────
+  \rule{\linewidth}{0.8mm}\\[0.25cm]
+  {\Huge \bfseries Manuel d'utilisation}\\[0.25cm]
+  \rule{\linewidth}{0.8mm}\\[0.6cm]
+
+  % ── Titre du projet ───────────────────────────────────────────
+  {\LARGE \bfseries DeciCore~: logiciel générique\\[0.1cm] d'aide à la décision multicritère}\\[0.4cm]
+
+  % ── Sous-titre ────────────────────────────────────────────────
+  {\large \textit{Guide des écrans et scénario de démonstration\\[0.05cm]
+  (version 0.1.0)}}\\[0.6cm]
+
+  % ── Spécialité et option ──────────────────────────────────────
+  \begin{center}
+    \large
+    \textbf{Module :} Méthodes et Outils d'Aide à la Décision (MOAD)\\[0.2cm]
+    \textbf{Spécialité :} Génie informatique\\[0.2cm]
+    \textbf{Option :} SIAD (Système d'Information et Aide à la Décision)
+  \end{center}
+
+  \vspace{0.6cm}
+
+  % ── Auteurs et encadreur ──────────────────────────────────────
+  \ifx\encadrant\empty
+    \begin{minipage}{\textwidth}
+      \centering\large
+      \textbf{RÉALISÉ PAR :}\\[0.2cm]
+      E.O.C : HALIMI Mohamed Salah Eddine\\
+      E.O.C : MEHALAEIN Souha Djihane
+    \end{minipage}
+  \else
+    \begin{minipage}{0.55\textwidth}
+      \begin{flushleft}\large
+        \textbf{RÉALISÉ PAR :}\\[0.2cm]
+        E.O.C : HALIMI Mohamed Salah Eddine\\
+        E.O.C : MEHALAEIN Souha Djihane
+      \end{flushleft}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.44\textwidth}
+      \begin{flushright}\large
+        \textbf{ENCADRÉ PAR :}\\[0.2cm]
+        \encadrant
+      \end{flushright}
+    \end{minipage}
+  \fi
+
+  \vspace{1.2cm}
+
+  % ── Année universitaire ───────────────────────────────────────
+  {\large \textbf{Année universitaire : 2025/2026}}
+
+  \vspace{0.8cm}
+\end{titlepage}
+
+\cleardoublepage
+
+% ────────────────────────────────────────────────────────────
+% RÉSUMÉ / ABSTRACT
+% ────────────────────────────────────────────────────────────
+\chapter*{Résumé}
+\addcontentsline{toc}{chapter}{Résumé}
+\thispagestyle{empty}
+
+Ce manuel s'adresse à toute personne amenée à utiliser le logiciel
+\textbf{DeciCore} pour traiter un problème de décision, qu'il s'agisse de
+choisir un fournisseur parmi plusieurs candidats, de comparer des
+ordinateurs ou des projets d'investissement, ou de décider dans une
+situation incertaine. Il décrit l'installation et le lancement du logiciel,
+l'organisation de sa fenêtre principale, puis chacun de ses douze écrans,
+de la description du problème jusqu'à l'exportation du rapport.
+
+Chaque écran est présenté à partir d'une capture réelle, réalisée sur l'un
+des jeux d'exemple fournis avec le logiciel, ce qui permet au lecteur de
+reproduire exactement ce qu'il voit. Le manuel se termine par un scénario de
+démonstration minuté, par la description de l'import d'un problème depuis
+un classeur Excel, et par la liste des messages de validation et des
+solutions aux difficultés les plus courantes.
+
+\vspace{0.5cm}
+{\sloppy\noindent\textbf{Mots-clés~:} manuel d'utilisation, aide multicritère
+à la décision, SAW, TOPSIS, AHP, ELECTRE II, PROMETHEE II, décision dans
+l'incertitude, arbre de décision, DeciCore.\par}
+
+\cleardoublepage
+
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+\thispagestyle{empty}
+
+This manual is intended for anyone who uses \textbf{DeciCore} to handle a
+decision problem, whether it is choosing a supplier among several candidates,
+comparing laptops or investment projects, or deciding under uncertainty. It
+covers installation and start-up, the layout of the main window, and each of
+the twelve screens, from describing the problem to exporting the report.
+
+Every screen is presented from a real screenshot taken on one of the sample
+datasets shipped with the software, so that readers can reproduce exactly what
+they see. The manual ends with a timed demonstration scenario, a description of
+importing a problem from an Excel workbook, and the list of validation messages
+together with solutions to the most common difficulties.
+
+\vspace{0.5cm}
+{\sloppy\noindent\textbf{Keywords~:} user manual, multi-criteria decision
+analysis, SAW, TOPSIS, AHP, ELECTRE II, PROMETHEE II, decision under
+uncertainty, decision tree, DeciCore.\par}
+
+\cleardoublepage
+
+% ────────────────────────────────────────────────────────────
+% TABLE DES MATIÈRES ET LISTES
+% ────────────────────────────────────────────────────────────
+\tableofcontents
+\cleardoublepage
+
+\listoffigures
+\addcontentsline{toc}{chapter}{Liste des figures}
+\cleardoublepage
+
+\listoftables
+\addcontentsline{toc}{chapter}{Liste des tableaux}
+\cleardoublepage
+
+% ────────────────────────────────────────────────────────────
+% LISTE DES ACRONYMES
+% ────────────────────────────────────────────────────────────
+\chapter*{Liste des acronymes}
+\addcontentsline{toc}{chapter}{Liste des acronymes}
+\markboth{Liste des acronymes}{}
+\begin{acronym}[PROMETHEE]
+  \acro{AHP}{Analytic Hierarchy Process}
+  \acro{ELECTRE}{ÉLimination Et Choix Traduisant la REalité}
+  \acro{MOAD}{Méthodes et Outils d'Aide à la Décision}
+  \acro{PDF}{Portable Document Format}
+  \acro{PROMETHEE}{Preference Ranking Organization METHod for Enrichment Evaluations}
+  \acro{RC}{Ratio de Cohérence}
+  \acro{SAW}{Simple Additive Weighting}
+  \acro{SIAD}{Système d'Information et Aide à la Décision}
+  \acro{TOPSIS}{Technique for Order of Preference by Similarity to Ideal Solution}
+  \acro{VEIP}{Valeur Espérée de l'Information Parfaite}
+\end{acronym}
+\cleardoublepage
+
+% ────────────────────────────────────────────────────────────
+% INTRODUCTION GÉNÉRALE
+% ────────────────────────────────────────────────────────────
+\chapter*{Introduction générale}
+\addcontentsline{toc}{chapter}{Introduction générale}
+\markboth{Introduction générale}{}
+
+DeciCore est un logiciel de bureau d'aide à la décision, développé dans le
+cadre du travail pratique du module \ac{MOAD}. Il permet de décrire un
+problème de décision, d'en saisir les données, de vérifier leur cohérence,
+puis de le résoudre par plusieurs méthodes dont il compare les résultats
+avant de formuler une recommandation argumentée. Trois familles de problèmes
+sont prises en charge~: les problèmes multicritères, résolus par les méthodes
+\ac{SAW}, \ac{TOPSIS}, \ac{AHP}, ELECTRE~II et PROMETHEE~II~; les problèmes de
+décision dans l'incertitude, traités par les critères de Wald, du Maximax, de
+Laplace, de Hurwicz et de Savage~; et les problèmes de décision dans le
+risque, traités par l'espérance mathématique et par l'arbre de décision.
+
+Le logiciel est générique~: il ne contient aucune donnée propre à un problème
+particulier. Les mêmes écrans servent à choisir un fournisseur, un
+ordinateur portable ou un projet d'investissement, et le travail de
+l'utilisateur consiste uniquement à décrire son problème. Treize jeux
+d'exemple, dont sept tirés de la littérature, sont fournis pour découvrir le
+logiciel sans avoir à saisir de données.
+
+Ce manuel a pour objectif de permettre à un nouvel utilisateur de prendre en
+main DeciCore sans aide extérieure, et de servir de référence pour retrouver
+la fonction d'un écran ou la signification d'un message. Il ne présente pas
+la théorie des méthodes, que l'on trouvera dans les ouvrages cités en
+bibliographie, mais la manière de les mettre en œuvre dans le logiciel.
+
+Le présent manuel est structuré en trois chapitres.
+
+Le Chapitre~I présente la prise en main du logiciel~: son installation, son
+lancement, l'organisation de sa fenêtre principale et le cycle de travail
+type. Le Chapitre~II décrit successivement les douze écrans du logiciel, dans
+l'ordre où ils apparaissent dans la fenêtre. Le Chapitre~III propose un
+scénario de démonstration minuté, décrit l'import d'un problème depuis un
+classeur Excel et rassemble les messages de validation ainsi que les
+solutions aux difficultés courantes.
+
+Ce manuel s'achève par une conclusion générale qui résume les bonnes
+pratiques d'utilisation du logiciel.
+\cleardoublepage
+
+% ============================================================
+% CHAPITRE I : PRISE EN MAIN
+% ============================================================
+\chapter{Prise en main du logiciel}
+
+\section{Introduction}
+
+Avant de traiter un premier problème, l'utilisateur doit installer le
+logiciel, savoir le lancer et se repérer dans sa fenêtre principale. Ce
+chapitre présente ces trois étapes, puis décrit le cycle de travail type, qui
+conduit de la description d'un problème jusqu'à la production de son rapport
+et sur lequel repose l'organisation de l'ensemble des écrans.
+
+\section{Installation}
+
+DeciCore fonctionne sous Windows~10 ou 11 et nécessite Python~3.11 ou une
+version ultérieure. L'installation se fait une seule fois, à partir du
+dossier du projet, dans un environnement virtuel qui isole les bibliothèques
+du logiciel de celles du système. Le Listing~\ref{lst:installation} donne les
+commandes à saisir dans une invite de commandes ouverte dans le dossier
+\texttt{06\_Code\textbackslash decicore}.
+
+\begin{lstlisting}[language=bash, caption={Installation de DeciCore dans un environnement virtuel}, label={lst:installation}]
+python -m venv .venv
+.venv\Scripts\activate
+python -m pip install -e .[app]
+\end{lstlisting}
+
+L'option \texttt{[app]} installe, en plus du cœur de calcul, la bibliothèque
+graphique PySide6 nécessaire à l'interface. L'option \texttt{[app,dev]}
+ajoute les outils de test, qui ne sont utiles qu'aux développeurs. Une fois
+l'installation terminée, le script \texttt{verifier\_decicore.bat}, placé à la
+racine du dossier du projet, permet de contrôler que l'ensemble fonctionne~:
+il lance les tests automatisés et consigne leur résultat dans le fichier
+\texttt{verif\_log.txt}.
+
+\section{Lancement}
+
+Le logiciel se lance par un double clic sur le fichier
+\texttt{lancer\_decicore.bat}, placé à la racine du dossier du projet. Ce
+lanceur utilise l'environnement virtuel du projet et démarre l'application
+sans fenêtre de console. Il est également possible de lancer DeciCore depuis
+une invite de commandes, environnement virtuel activé, par la commande
+\texttt{python -m mcda\_app}.
+
+Au démarrage, la fenêtre s'ouvre en occupant tout l'écran, quelle que soit sa
+taille. La touche \texttt{F11} bascule entre ce mode et un véritable plein
+écran, sans barre de titre. Les problèmes enregistrés sont conservés dans une
+base de données unique, le fichier \texttt{decicore.db}, créé dans le dossier
+personnel de l'utilisateur, par exemple
+\texttt{C:\textbackslash Users\textbackslash nom\textbackslash decicore.db}.
+
+\section{Organisation de la fenêtre principale}
+
+La fenêtre principale, présentée à la Figure~\ref{fig:fenetre}, est organisée
+en cinq zones. En haut se trouvent la barre de menus et la barre d'outils,
+qui donnent accès aux commandes générales~: créer, ouvrir et enregistrer un
+problème, annuler ou rétablir une modification, vérifier les données et
+lancer les méthodes. À gauche, l'explorateur rappelle le nom du problème
+ouvert et liste les douze écrans~; un clic sur l'un d'eux l'affiche. Au
+centre, les onglets présentent les mêmes douze écrans, dans le même ordre.
+En bas, la barre d'état indique en permanence le nombre d'alternatives, de
+critères, d'erreurs et d'avertissements, et affiche brièvement les messages,
+comme le refus d'un nom déjà utilisé.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/01_fenetre_probleme.png}
+\caption{Fenêtre principale de DeciCore ouverte sur l'écran Problème}
+\label{fig:fenetre}
+\end{figure}
+
+Le titre de la fenêtre reprend le nom du problème, suivi d'un astérisque
+lorsque des modifications n'ont pas encore été enregistrées. Si
+l'utilisateur tente de fermer la fenêtre, d'ouvrir un autre problème ou d'en
+créer un nouveau alors que des modifications sont en attente, le logiciel
+demande confirmation avant de les abandonner. Le Tableau~\ref{tab:menus}
+récapitule les commandes des menus et leurs raccourcis clavier.
+
+\begin{table}[htbp]
+\centering
+\caption{Commandes des menus et raccourcis clavier}
+\label{tab:menus}
+\small
+\begin{tabularx}{\textwidth}{@{}l l L@{}}
+\toprule
+\textbf{Menu} & \textbf{Raccourci} & \textbf{Commande} \\
+\midrule
+Fichier & Ctrl+N & Nouveau problème \\
+ & Ctrl+O & Ouvrir un problème enregistré dans la base \\
+ & Ctrl+S & Enregistrer le problème et ses réglages \\
+ & --- & Exemples~: jeux publiés, offres réelles, exemples pédagogiques \\
+ & Ctrl+I & Importer un problème depuis un classeur Excel \\
+ & --- & Enregistrer un modèle Excel prêt à remplir \\
+ & Ctrl+P & Exporter le rapport en PDF \\
+ & Ctrl+E & Exporter le problème et les résultats en Excel \\
+ & Ctrl+Q & Quitter \\
+Édition & Ctrl+Z & Annuler la dernière modification \\
+ & Ctrl+Y, Ctrl+Maj+Z & Rétablir la modification annulée \\
+Analyse & F7 & Vérifier les données \\
+ & F5 & Lancer les méthodes \\
+Affichage & F11 & Basculer en plein écran \\
+Aide & --- & À propos de DeciCore \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+La commande Annuler concerne toutes les modifications des données et des
+réglages~: saisie d'une valeur, ajout ou suppression d'une alternative ou
+d'un critère, changement de poids, de normalisation ou de seuils. Son libellé
+précise ce qui sera annulé, par exemple \og Annuler suppression de
+Fournisseur~B \fg{}. Les frappes successives dans un même champ, comme la
+description du problème, comptent pour une seule étape.
+
+\section{Cycle de travail type}
+
+L'ordre des écrans correspond au déroulement naturel d'une étude,
+représenté à la Figure~\ref{fig:cycle}. L'utilisateur décrit d'abord son
+problème, définit les alternatives et les critères, fixe les poids, puis
+remplit la matrice des performances. Il vérifie ensuite les données~: tant
+qu'une erreur bloquante subsiste, les calculs sont impossibles. Il règle si
+nécessaire les paramètres des méthodes, lance les calculs, compare les
+résultats et étudie leur sensibilité, avant de produire le rapport.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  etape/.style={draw=marine, very thick, rounded corners=2pt, fill=marine!6,
+                minimum width=2.25cm, minimum height=1.25cm, align=center,
+                font=\footnotesize},
+  fleche/.style={-{Stealth[length=2.2mm]}, thick, marine}]
+  \node[etape] (a) {Décrire\\le problème};
+  \node[etape, right=0.4cm of a] (b) {Saisir\\les données};
+  \node[etape, right=0.4cm of b] (c) {Vérifier\\(F7)};
+  \node[etape, right=0.4cm of c] (d) {Calculer\\(F5)};
+  \node[etape, right=0.4cm of d] (e) {Comparer\\et analyser};
+  \node[etape, right=0.4cm of e] (f) {Rapport\\PDF, Excel};
+  \foreach \x/\y in {a/b, b/c, c/d, d/e, e/f} \draw[fleche] (\x) -- (\y);
+  \draw[fleche, dashed] (c.south) to[bend left=35]
+    node[below, font=\scriptsize] {erreur bloquante : corriger} (b.south);
+\end{tikzpicture}
+\caption{Cycle de travail type d'une étude dans DeciCore}
+\label{fig:cycle}
+\end{figure}
+
+Toute modification des données ou des réglages efface les résultats déjà
+calculés, car ils ne correspondent plus au problème. Ce comportement est
+volontaire~: il garantit que le classement affiché correspond toujours aux
+données présentes à l'écran. Les modifications purement descriptives, comme
+le nom du problème ou sa date, conservent en revanche les résultats.
+
+\section{Conclusion}
+
+L'installation de DeciCore se fait en trois commandes, et son lancement par
+un simple double clic. La fenêtre principale est organisée autour de douze
+écrans qui suivent le déroulement d'une étude, de la description du problème
+jusqu'au rapport. Le chapitre suivant décrit chacun de ces écrans.
+
+% ============================================================
+% CHAPITRE II : GUIDE DES ÉCRANS
+% ============================================================
+\chapter{Guide des écrans}
+
+\section{Introduction}
+
+Ce chapitre décrit les douze écrans de DeciCore dans l'ordre des onglets.
+Les captures ont été réalisées sur des jeux d'exemple livrés avec le
+logiciel~: le choix d'un fournisseur de pièces usinées pour les écrans
+multicritères, le projet immobilier de la Pittsburgh Development Corporation
+pour l'écran d'incertitude, et le forage de la société Goferbroke pour
+l'arbre de décision. L'utilisateur peut charger ces mêmes jeux par le menu
+Fichier, sous-menu Exemples, et retrouver à l'identique ce que montrent les
+figures.
+
+\section{Écran Problème}
+
+L'écran Problème, présenté à la Figure~\ref{fig:fenetre}, rassemble les
+informations générales qui figurent en tête du rapport~: le nom du problème,
+sa description, sa date et le nom du décideur. Il permet surtout de choisir
+le type de problème, qui détermine les calculs disponibles~: multicritère,
+décision dans l'incertitude, ou décision dans le risque. Pour un problème
+dans le risque, les poids des colonnes de la matrice sont interprétés comme
+les probabilités des états de la nature.
+
+La zone \og Contenu du problème \fg{}, en bas de l'écran, résume le nombre
+d'alternatives et de critères, la répartition des critères entre ceux à
+maximiser et ceux à minimiser, et le nombre de valeurs renseignées dans la
+matrice. Une valeur manquante y est signalée en rouge.
+
+\section{Écran Alternatives}
+
+L'écran Alternatives, présenté à la Figure~\ref{fig:alternatives}, liste les
+options comparées. Chaque alternative possède un code, attribué
+automatiquement (A, B, C, puis AA, AB au-delà de Z), un nom et une
+description. Le bouton \og Ajouter \fg{} crée une alternative dont le nom ne
+peut entrer en conflit avec un nom existant~; le bouton \og Supprimer \fg{}
+retire les alternatives sélectionnées, après confirmation, ainsi que leurs
+valeurs dans la matrice.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/03_alternatives.png}
+\caption{Écran Alternatives}
+\label{fig:alternatives}
+\end{figure}
+
+Un double clic sur un nom ou une description permet de le modifier
+directement dans le tableau. Deux alternatives ne peuvent pas porter le même
+nom, sans tenir compte des majuscules~: une saisie en double est refusée et
+signalée dans la barre d'état. La dernière colonne indique, pour chaque
+alternative, le nombre de valeurs renseignées par rapport au nombre de
+critères~; elle apparaît en rouge lorsqu'il en manque.
+
+\section{Écran Critères}
+
+L'écran Critères, présenté à la Figure~\ref{fig:criteres}, définit les points
+de vue selon lesquels les alternatives sont évaluées. Le tableau supérieur
+affiche pour chaque critère son code, son nom, son unité, son sens, son type
+et son poids~; le nom, l'unité et le poids se modifient par double clic. Les
+poids acceptent indifféremment la virgule ou le point comme séparateur
+décimal.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/04_criteres.png}
+\caption{Écran Critères, avec le critère Prix unitaire sélectionné}
+\label{fig:criteres}
+\end{figure}
+
+La zone \og Critère sélectionné \fg{}, sous le tableau, règle le sens du
+critère, à maximiser ou à minimiser, et son échelle qualitative. Un critère
+devient qualitatif lorsqu'on lui associe une échelle de libellés, saisie sous
+la forme \texttt{Faible=2; Moyen=3; Bon=4}~: les libellés peuvent alors être
+saisis directement dans la matrice, et le logiciel les convertit en notes. La
+même zone affiche la somme des poids, en vert lorsqu'elle vaut 1 et en rouge
+sinon~; le bouton \og Normaliser les poids \fg{} la ramène à 1 en conservant
+leurs proportions.
+
+\section{Écran Pondération}
+
+L'écran Pondération, présenté à la Figure~\ref{fig:ponderation}, propose de
+déterminer les poids par la méthode \ac{AHP}, en comparant les critères deux
+à deux sur l'échelle de Saaty~: 1 signifie une importance égale, 9 une
+importance extrême, et 1/3 l'inverse de 3. L'utilisateur saisit les
+jugements au-dessus de la diagonale~; les valeurs réciproques se remplissent
+automatiquement.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/05_ponderation.png}
+\caption{Écran Pondération~: matrice de comparaison de Saaty et poids obtenus}
+\label{fig:ponderation}
+\end{figure}
+
+La zone \og Résultat \fg{} affiche les poids calculés, la valeur propre
+maximale $\lambda_{\max}$, l'indice et le \ac{RC}. Une matrice est jugée
+cohérente lorsque ce ratio est inférieur à 10\,\%~; au-delà, le logiciel
+avertit l'utilisateur, qui peut revoir ses jugements. Trois boutons
+complètent l'écran~: \og Appliquer les poids AHP \fg{} remplace les poids des
+critères par ceux de la matrice~; \og Partir des poids actuels \fg{} remplit
+la matrice à partir des poids déjà saisis, ce qui fournit un point de départ
+cohérent~; \og Revenir aux poids saisis \fg{} abandonne la pondération
+\ac{AHP}.
+
+\section{Écran Matrice}
+
+L'écran Matrice, présenté à la Figure~\ref{fig:matrice}, contient la matrice
+de décision~: une ligne par alternative, une colonne par critère. L'en-tête
+de chaque colonne rappelle le nom du critère, son sens par une flèche et son
+unité. Une cellule accepte un nombre, écrit indifféremment \og 4200 \fg{},
+\og 4~200 \fg{} ou \og 8,5 \fg{}, ou un libellé de l'échelle pour un critère
+qualitatif.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/06_matrice.png}
+\caption{Écran Matrice~: matrice de décision complète}
+\label{fig:matrice}
+\end{figure}
+
+La zone \og Problèmes \fg{}, sous la matrice, liste les anomalies détectées
+par la validation des données, classées en erreurs bloquantes, en
+avertissements et en informations. Les cellules concernées sont surlignées,
+en rouge pour une erreur et en orange pour un avertissement~; un double clic
+sur un message sélectionne la cellule correspondante. La
+Figure~\ref{fig:matrice_erreur} montre le jeu du fournisseur tel qu'il est
+livré, avec une valeur volontairement manquante~: le message V-03 bloque les
+calculs tant que la cellule n'est pas remplie.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/06_matrice_erreur.png}
+\caption{Écran Matrice~: valeur manquante signalée par le message V-03}
+\label{fig:matrice_erreur}
+\end{figure}
+
+\section{Écran Paramètres}
+
+L'écran Paramètres, présenté à la Figure~\ref{fig:parametres}, regroupe les
+réglages propres à chaque méthode. Pour \ac{SAW}, l'utilisateur choisit la
+normalisation des performances~: min-max, vectorielle, par la somme ou par le
+maximum. Pour \ac{AHP}, il choisit le mode de calcul des priorités~: vecteur
+propre, moyenne des colonnes ou moyenne géométrique. Pour ELECTRE~II, il fixe
+les trois seuils de concordance et les deux seuils de discordance~; le bouton
+\og Valeurs par défaut \fg{} rétablit les valeurs initiales, et un message
+signale toute combinaison incohérente.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/07_parametres.png}
+\caption{Écran Paramètres des méthodes}
+\label{fig:parametres}
+\end{figure}
+
+Le tableau de droite règle PROMETHEE~II critère par critère~: la fonction de
+préférence, parmi les six fonctions de la méthode, et ses seuils
+d'indifférence~$q$, de préférence~$p$ et gaussien~$s$, exprimés dans l'unité
+du critère. Tous ces réglages sont enregistrés avec le problème et retrouvés
+à sa réouverture.
+
+\section{Écran Résultats}
+
+L'écran Résultats, présenté à la Figure~\ref{fig:resultats}, lance les
+méthodes et présente leurs classements. L'utilisateur coche les méthodes
+souhaitées, puis clique sur \og Lancer les méthodes \fg{} ou appuie sur
+\texttt{F5}. Si une méthode ne peut pas être calculée, par exemple \ac{AHP}
+face à une valeur nulle, les autres restent affichées et un message indique
+la cause.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/08_resultats.png}
+\caption{Écran Résultats~: rangs par méthode, scores et étapes de calcul}
+\label{fig:resultats}
+\end{figure}
+
+Le tableau de gauche donne le rang de chaque alternative selon chaque
+méthode, le rang 1 désignant la meilleure, ainsi que le rang moyen~; les
+cellules les plus foncées correspondent aux meilleurs rangs. Le graphique de
+droite présente les scores de la dernière méthode calculée. La zone
+\og Étapes de calcul \fg{} permet enfin de consulter, pour chaque méthode,
+les tableaux intermédiaires~: matrice normalisée, distances à l'idéal,
+concordances et discordances, ou flux de PROMETHEE. Cette transparence permet
+de vérifier un calcul à la main.
+
+\section{Écran Comparaison}
+
+L'écran Comparaison, présenté à la Figure~\ref{fig:comparaison}, rassemble
+les classements des différentes méthodes en un classement agrégé. Celui-ci
+est établi par le rang moyen, départagé par la règle de Borda puis par celle
+de Copeland. La recommandation, affichée en tête d'écran, nomme
+l'alternative retenue et les méthodes qui la placent en première position.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/09_comparaison.png}
+\caption{Écran Comparaison~: classement agrégé et accord entre méthodes}
+\label{fig:comparaison}
+\end{figure}
+
+Le tableau inférieur mesure l'accord entre chaque paire de méthodes par le
+coefficient $\tau$ de Kendall, qui vaut 1 lorsque deux classements sont
+identiques. Un accord faible n'est pas une erreur~: les méthodes ne
+modélisent pas la préférence de la même façon. Dans l'exemple, ELECTRE~II
+place le fournisseur~D troisième alors que les autres méthodes le placent
+dernier, ce qui se traduit par un accord de 0,45 au mieux avec les autres
+méthodes.
+
+\section{Écran Sensibilité}
+
+L'écran Sensibilité, présenté à la Figure~\ref{fig:sensibilite}, mesure la
+solidité du classement face à une variation des poids. La partie supérieure
+fait varier le poids d'un critère de 0 à 1, les autres poids conservant
+leurs proportions, et trace l'évolution des rangs. Le logiciel indique
+l'intervalle sur lequel la meilleure alternative reste première~: dans
+l'exemple, le fournisseur~C reste premier selon \ac{SAW} tant que le poids du
+prix unitaire reste compris entre 0 et 0,3, son poids actuel étant de 0,25.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/10_sensibilite.png}
+\caption{Écran Sensibilité~: balayage d'un poids et tirages aléatoires}
+\label{fig:sensibilite}
+\end{figure}
+
+La partie inférieure procède par tirages aléatoires de l'ensemble des
+poids, autour des poids saisis, plus dispersés ou uniformes, et affiche pour
+chaque alternative la proportion de tirages dans lesquels elle occupe
+chaque rang. Sur 1\,000~tirages autour des poids saisis, le fournisseur~C est
+premier dans 71,1\,\% des cas et le fournisseur~E dans 28,9\,\%~: la
+recommandation est donc robuste, mais le fournisseur~E reste un concurrent
+sérieux.
+
+\section{Écran Incertitude}
+
+L'écran Incertitude, présenté à la Figure~\ref{fig:incertitude}, traite les
+problèmes de décision dans l'incertitude et dans le risque. Les lignes de la
+matrice sont alors les actions possibles et ses colonnes les états de la
+nature. L'utilisateur indique si la matrice contient des gains ou des coûts,
+fixe le coefficient d'optimisme~$\alpha$ du critère de Hurwicz, puis clique
+sur \og Calculer \fg{}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/11_incertitude.png}
+\caption{Écran Incertitude sur le projet immobilier PDC ($\alpha = 0{,}6$)}
+\label{fig:incertitude}
+\end{figure}
+
+Le tableau supérieur donne, pour chaque critère, la valeur de chaque action
+et l'action choisie. Dans l'exemple, le critère de Wald retient le petit
+ensemble immobilier, le Maximax le grand, et les critères de Laplace, de
+Hurwicz et de Savage l'ensemble moyen. Pour un problème dans le risque,
+l'espérance mathématique est également calculée, ici en faveur du grand
+ensemble, ainsi que la \ac{VEIP}, de 3,2 dans l'exemple, qui représente le
+prix maximal qu'il serait raisonnable de payer pour connaître l'état de la
+nature à l'avance. La matrice des regrets du critère de Savage figure dans la
+partie inférieure.
+
+\section{Écran Arbre}
+
+L'écran Arbre, présenté à la Figure~\ref{fig:arbre}, permet de construire et
+d'évaluer un arbre de décision. Trois types de nœuds sont disponibles~: le
+nœud de décision, représenté par un carré, pour lequel on retient la
+meilleure branche~; le nœud de hasard, représenté par un cercle, dont la
+valeur est l'espérance de ses branches~; et le nœud terminal, représenté par
+un triangle, qui porte un gain. Les boutons \og Ajouter décision \fg{},
+\og Ajouter hasard \fg{} et \og Ajouter terminal \fg{} insèrent un nœud sous
+le nœud sélectionné.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/12_arbre.png}
+\caption{Écran Arbre sur le cas Goferbroke, avec étude sismique}
+\label{fig:arbre}
+\end{figure}
+
+Le tableau permet de saisir pour chaque branche son libellé, sa probabilité
+lorsqu'elle part d'un nœud de hasard, son coût éventuel, retranché de la
+valeur qui remonte, et le gain final des nœuds terminaux. Le bouton
+\og Évaluer \fg{} calcule la valeur de chaque nœud par remontée et met en
+évidence les décisions retenues~; le diagramme de la partie inférieure
+représente l'arbre complet. Dans l'exemple, l'arbre vaut 123 et la stratégie
+optimale consiste à réaliser l'étude sismique, puis à forer si elle est
+favorable et à vendre le terrain sinon. Les boutons \og Importer \fg{} et
+\og Exporter \fg{} échangent un arbre sous forme de fichier.
+
+\section{Écran Rapport}
+
+L'écran Rapport, présenté à la Figure~\ref{fig:rapport}, produit le rapport
+d'aide à la décision. Le bouton \og Générer l'aperçu \fg{} assemble, selon ce
+qui a été calculé, la recommandation et ses réserves, les données du
+problème, les résultats de chaque méthode, l'agrégation, l'analyse
+d'incertitude et l'arbre de décision. La case \og En-tête de l'École
+militaire polytechnique \fg{} ajoute l'en-tête officiel de l'école en
+première page.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/13_rapport.png}
+\caption{Écran Rapport~: aperçu avec l'en-tête de l'École militaire polytechnique}
+\label{fig:rapport}
+\end{figure}
+
+Le bouton \og Exporter en PDF \fg{} enregistre le rapport sous forme de
+document imprimable, et le bouton \og Exporter en Excel \fg{} produit un
+classeur contenant les données du problème et une feuille par résultat. Ce
+classeur peut être relu par DeciCore~: il constitue donc aussi un moyen
+d'échanger un problème complet.
+
+\section{Conclusion}
+
+Les douze écrans couvrent l'ensemble d'une étude~: la description du
+problème et la saisie des données, leur vérification, le calcul, l'analyse
+des résultats et la production du rapport. Le chapitre suivant les
+enchaîne dans un scénario de démonstration complet.
+
+% ============================================================
+% CHAPITRE III : SCÉNARIO ET DÉPANNAGE
+% ============================================================
+\chapter[Scénario de démonstration et dépannage]{Scénario de démonstration\\ et dépannage}
+
+\section{Introduction}
+
+Ce chapitre met en pratique les écrans décrits au chapitre précédent. Il
+propose d'abord deux scénarios de démonstration, l'un multicritère, l'autre
+dans le risque, dont la durée totale est d'une dizaine de minutes. Il décrit
+ensuite l'import d'un problème depuis un classeur Excel, puis rassemble les
+messages de validation des données et les solutions aux difficultés les plus
+courantes.
+
+\section{Scénario multicritère~: choix d'un fournisseur}
+
+Ce scénario traite le choix d'un fournisseur de pièces usinées parmi cinq
+candidats, selon six critères. Il montre successivement la détection d'une
+donnée manquante, le calcul par les cinq méthodes, la comparaison de leurs
+classements, l'analyse de sensibilité et la production du rapport. Le
+Tableau~\ref{tab:scenario} en détaille les étapes.
+
+\begin{table}[htbp]
+\centering
+\caption{Étapes du scénario multicritère (durées indicatives)}
+\label{tab:scenario}
+\small
+\begin{tabularx}{\textwidth}{@{}c L L c@{}}
+\toprule
+\textbf{N\textsuperscript{o}} & \textbf{Action} & \textbf{Résultat attendu} & \textbf{Durée} \\
+\midrule
+1 & Fichier, Exemples, Exemples pédagogiques, \og A~·~Fournisseur de pièces usinées \fg{} & Le problème s'ouvre sur l'écran Problème & 20~s \\
+2 & Appuyer sur F7 & L'écran Matrice signale la valeur manquante (V-03) & 20~s \\
+3 & Saisir 13 dans la cellule Fournisseur~D, Délai de livraison & Plus aucune erreur dans la barre d'état & 20~s \\
+4 & Écran Pondération, \og Partir des poids actuels \fg{} & Matrice de Saaty cohérente, RC = 0 & 40~s \\
+5 & Appuyer sur F5 & Classements des cinq méthodes & 30~s \\
+6 & Écran Comparaison & Fournisseur~C recommandé, premier pour trois méthodes sur cinq & 60~s \\
+7 & Écran Sensibilité, critère Prix unitaire, \og Balayer le poids \fg{} puis \og Lancer les tirages \fg{} & C premier entre 0 et 0,3, et dans 71,1\,\% des tirages & 60~s \\
+8 & Écran Rapport, \og Générer l'aperçu \fg{} puis \og Exporter en PDF \fg{} & Rapport avec en-tête de l'école & 40~s \\
+9 & Ctrl+S & Problème et réglages enregistrés dans la base & 10~s \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+L'étape~2 a un intérêt pédagogique particulier~: elle montre que DeciCore
+refuse de calculer sur des données incomplètes, et désigne précisément la
+cellule à corriger. L'étape~6 permet d'expliquer pourquoi les méthodes
+divergent, notamment le classement du fournisseur~D par ELECTRE~II. Pour
+montrer la fonction d'annulation, il suffit, après l'étape~3, de supprimer
+une alternative puis d'appuyer sur Ctrl+Z.
+
+\section{Scénario dans le risque~: forage Goferbroke}
+
+Ce second scénario, plus court, traite un problème de décision dans le
+risque tiré de l'ouvrage de Hillier et Lieberman~\cite{hillier2010}. Après
+avoir ouvert l'exemple \og Forage Goferbroke~·~risque et arbre \fg{} dans le
+sous-menu des jeux publiés, l'utilisateur affiche l'écran Incertitude et
+clique sur \og Calculer \fg{}~: le critère de Wald conseille de vendre le
+terrain, le Maximax de forer, et l'espérance mathématique de forer, pour une
+valeur de 100. Il affiche ensuite l'écran Arbre, qui intègre la possibilité
+d'une étude sismique~: l'évaluation donne une valeur de 123 et la stratégie
+\og faire l'étude, forer si elle est favorable, vendre sinon \fg{}. La
+comparaison des deux valeurs montre que l'étude sismique, malgré son coût,
+améliore la décision. Ce scénario dure environ trois minutes.
+
+\section{Import d'un problème depuis Excel}
+
+Un problème peut être préparé dans un tableur puis ouvert dans DeciCore par
+la commande Fichier, \og Importer depuis Excel \fg{}. Pour connaître le format
+attendu, la commande \og Enregistrer un modèle Excel \fg{} produit un classeur
+d'exemple accompagné d'une feuille \og Mode d'emploi \fg{}. Le
+Tableau~\ref{tab:excel} décrit les feuilles reconnues.
+
+\begin{table}[htbp]
+\centering
+\caption{Feuilles d'un classeur importable}
+\label{tab:excel}
+\small
+\begin{tabularx}{\textwidth}{@{}l c L@{}}
+\toprule
+\textbf{Feuille} & \textbf{Obligatoire} & \textbf{Contenu} \\
+\midrule
+Critères & oui & Une ligne par critère~: Nom et Sens (max ou min) obligatoires~; Code, Poids, Unité, Échelle, Fonction PROMETHEE, q, p, s facultatifs \\
+Matrice & oui & Une ligne par alternative, son nom en première colonne~; une colonne par critère, titrée par son nom ou son code \\
+Alternatives & non & Code et description de chaque alternative \\
+Problème & non & Nom, décideur, date (jj/mm/aaaa), description et type (Multicritère, Incertitude ou Risque) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+La lecture est tolérante~: le sens peut être écrit \og max \fg{},
+\og Maximiser \fg{} ou \og ↑ \fg{}, les nombres \og 4~200 \fg{} ou
+\og 8,5 \fg{}, et les titres de colonnes sans tenir compte des majuscules ni
+des accents. Une cellule vide est importée comme une valeur à compléter.
+Avant d'ouvrir le problème, le logiciel vérifie l'ensemble du classeur et
+signale toutes les erreurs en une seule fois, avec la feuille, la ligne et la
+colonne concernées~; le problème ouvert n'est pas modifié tant que le
+classeur contient une erreur. Un classeur exporté par DeciCore est relu à
+l'identique.
+
+\section{Messages de validation}
+
+La validation des données s'exécute après chaque modification. Ses messages
+sont repérés par un code et classés en trois niveaux~: les erreurs
+bloquantes empêchent tout calcul, les avertissements signalent une situation
+inhabituelle sans l'interdire, et les informations attirent l'attention sur
+une particularité des données. Le Tableau~\ref{tab:validation} les décrit.
+
+\begin{table}[htbp]
+\centering
+\caption{Messages de validation des données}
+\label{tab:validation}
+\small
+\begin{tabularx}{\textwidth}{@{}l l L@{}}
+\toprule
+\textbf{Code} & \textbf{Niveau} & \textbf{Signification et correction} \\
+\midrule
+V-01 & Bloquant & Moins de deux alternatives ou de deux critères~: en ajouter \\
+V-02 & Bloquant & Nom vide ou en double~: renommer l'élément \\
+V-03 & Bloquant & Valeur manquante dans la matrice~: la saisir \\
+V-04 & Bloquant & Valeur non numérique ou infinie~: la corriger \\
+V-05 & Bloquant & Poids négatif~: le rendre positif ou nul \\
+V-06 & Avertissement & Somme des poids différente de 1~: utiliser \og Normaliser les poids \fg{} \\
+V-07 & Bloquant & Sens d'un critère non défini~: le choisir dans l'écran Critères \\
+V-08 & Avertissement & Critère de même valeur pour toutes les alternatives~: il ne départage rien \\
+V-09 & Bloquant & Valeur négative ou nulle incompatible avec la normalisation choisie~: changer de normalisation \\
+V-11 & Bloquant & Seuils PROMETHEE incohérents ($q > p$)~: les corriger dans l'écran Paramètres \\
+V-13 & Information & Alternative dominée par une autre sur tous les critères \\
+V-14 & Avertissement & Valeur très éloignée des autres sur un critère~: vérifier une erreur de saisie \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Difficultés courantes}
+
+Le Tableau~\ref{tab:depannage} rassemble les difficultés le plus souvent
+rencontrées et leur solution.
+
+\begin{table}[htbp]
+\centering
+\caption{Difficultés courantes et solutions}
+\label{tab:depannage}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{5cm} L@{}}
+\toprule
+\textbf{Situation} & \textbf{Solution} \\
+\midrule
+Le bouton \og Lancer les méthodes \fg{} ne produit aucun résultat & Une erreur bloquante subsiste~: appuyer sur F7 et corriger les messages de l'écran Matrice \\
+Les résultats ont disparu & Une donnée ou un réglage a été modifié~: relancer les méthodes (F5) \\
+Une saisie de nom est refusée & Le nom existe déjà, éventuellement avec d'autres majuscules~: en choisir un autre \\
+Une méthode manque dans les résultats & Le message affiché en indique la cause, par exemple une valeur nulle pour \ac{AHP} \\
+L'écran Comparaison est vide & Lancer au moins deux méthodes dans l'écran Résultats \\
+Une modification est à défaire & Ctrl+Z, autant de fois que nécessaire \\
+La fenêtre ne remplit pas l'écran & Appuyer sur F11~; sur un petit écran, les pages défilent \\
+Un classeur Excel est refusé & Lire la liste des erreurs, corriger les cellules indiquées et réimporter \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Conclusion}
+
+Les deux scénarios de démonstration couvrent les trois familles de problèmes
+traitées par DeciCore en une dizaine de minutes. L'import depuis Excel permet
+de préparer un problème hors du logiciel, et les messages de validation
+guident l'utilisateur vers les corrections nécessaires avant tout calcul.
+
+\cleardoublepage
+
+% ────────────────────────────────────────────────────────────
+% CONCLUSION GÉNÉRALE
+% ────────────────────────────────────────────────────────────
+\chapter*{Conclusion générale}
+\addcontentsline{toc}{chapter}{Conclusion générale}
+\markboth{Conclusion générale}{}
+
+Ce manuel a présenté l'installation et le lancement de DeciCore,
+l'organisation de sa fenêtre, chacun de ses douze écrans et deux scénarios
+de démonstration. Il permet à un nouvel utilisateur de traiter un problème
+de décision complet, de sa description jusqu'au rapport, et de retrouver
+rapidement la fonction d'un écran ou la signification d'un message.
+
+\paragraph{Bonnes pratiques.}
+Quelques principes simples garantissent une utilisation fiable du logiciel.
+Il est préférable de vérifier les données (F7) avant chaque calcul et de
+corriger toutes les erreurs bloquantes. Les résultats de plusieurs méthodes
+gagnent à être comparés plutôt que de s'en tenir à une seule, et la
+recommandation doit être confrontée à l'analyse de sensibilité avant d'être
+présentée au décideur. Enfin, l'enregistrement du problème conserve
+l'ensemble des données et des réglages, ce qui permet de reproduire
+exactement les mêmes résultats à la réouverture.
+
+\paragraph{Pour aller plus loin.}
+Le fonctionnement des méthodes est décrit dans les ouvrages cités en
+bibliographie. La justesse des calculs du logiciel a fait l'objet d'un
+rapport de validation distinct, qui compare ses résultats à des jeux publiés
+et à une bibliothèque de référence indépendante.
+
+\cleardoublepage
+
+% ────────────────────────────────────────────────────────────
+% BIBLIOGRAPHIE
+% ────────────────────────────────────────────────────────────
+\addcontentsline{toc}{chapter}{Bibliographie}
+\begin{thebibliography}{99}
+
+\bibitem{hwang1981}
+Ching-Lai Hwang, Kwangsun Yoon.
+\textit{Multiple Attribute Decision Making: Methods and Applications}.
+Springer, 1981.
+
+\bibitem{saaty1980}
+Thomas L. Saaty.
+\textit{The Analytic Hierarchy Process}.
+McGraw-Hill, 1980.
+
+\bibitem{roy1985}
+Bernard Roy.
+\textit{Méthodologie multicritère d'aide à la décision}.
+Economica, 1985.
+
+\bibitem{brans1985}
+Jean-Pierre Brans, Philippe Vincke.
+A preference ranking organisation method (The PROMETHEE method for multiple
+criteria decision-making).
+\textit{Management Science}, 31(6)~:647--656, 1985.
+
+\bibitem{anderson}
+David R. Anderson, Dennis J. Sweeney, Thomas A. Williams et al.
+\textit{An Introduction to Management Science}, chapitre
+\og Decision Analysis \fg{} (cas Pittsburgh Development Corporation).
+Cengage Learning.
+
+\bibitem{hillier2010}
+Frederick S. Hillier, Gerald J. Lieberman.
+\textit{Introduction to Operations Research}, chapitre
+\og Decision Analysis \fg{} (cas Goferbroke Company).
+9\textsuperscript{e} édition, McGraw-Hill, 2010.
+
+\end{thebibliography}
+
+\end{document}

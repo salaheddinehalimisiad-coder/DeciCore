@@ -1,0 +1,28 @@
+digraph UC {
+  rankdir=LR; fontname="Arial"; node[fontname="Arial",fontsize=11]; edge[fontname="Arial",fontsize=9];
+  D[label="Décideur",shape=none,image="",labelloc=b];
+  subgraph cluster_a { style=invis;
+    D [shape=box,style="rounded,filled",fillcolor="#fff2cc",label="👤\nDécideur"];
+    A [shape=box,style="rounded,filled",fillcolor="#fff2cc",label="👤\nAnalyste"];
+  }
+  F [shape=box,style="rounded,filled",fillcolor="#e1d5e7",label="«système»\nSystème de fichiers"];
+  A -> D [arrowhead=onormal,label="généralisation"];
+  subgraph cluster_s { label="DeciCore"; style="rounded"; color="#555555"; fontsize=14;
+    node[shape=ellipse,style=filled,fillcolor="#dae8fc",color="#6c8ebf"];
+    u1[label="CU-01\nGérer un problème"]; u2[label="CU-02\nGérer les alternatives"]; u3[label="CU-03\nGérer les critères"];
+    u4[label="CU-04\nSaisir / importer\nla matrice"]; u6[label="CU-06\nDéfinir les poids"];
+    u7[label="CU-07\nAppliquer une\nméthode MCDA"]; u8[label="CU-08\nComparer et agréger"];
+    u9[label="CU-09\nDécider dans\nl'incertitude / le risque"]; u10[label="CU-10\nAnalyser sensibilité\net robustesse"];
+    u11[label="CU-11\nVisualiser les résultats"]; u12[label="CU-12\nGénérer et exporter\nla recommandation"];
+    u5[label="CU-05\nValider les données",fillcolor="#d5e8d4",color="#82b366"];
+    u6b[label="Calculer les poids\npar AHP",fillcolor="#f8cecc",color="#b85450"];
+  }
+  edge[arrowhead=none];
+  D->{u1 u2 u3 u4 u6 u7 u8 u9 u11 u12};
+  A->u10;
+  u4->F; u12->F;
+  edge[style=dashed,arrowhead=vee,fontcolor="#333333"];
+  u7->u5[label="«include»"]; u9->u5[label="«include»"]; u8->u7[label="«include»"];
+  u10->u8[label="«include»"]; u12->u11[label="«include»"];
+  u6b->u6[label="«extend»"];
+}

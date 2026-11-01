@@ -1,0 +1,13 @@
+digraph C {rankdir=TB; fontname="Arial"; label="C4 — Niveau 2 : Conteneurs (paquets Python)"; labelloc=t; fontsize=16; nodesep=0.6;
+node[shape=box,style="rounded,filled",fontname="Arial",fontcolor=white,fontsize=11,margin="0.25,0.15"]; edge[fontname="Arial",fontsize=10,color="#555555"];
+U[label=<<b>Décideur / Analyste</b><br/><font point-size="9">[Personne]</font>>,fillcolor="#08427b"];
+subgraph cluster_b{label="DeciCore"; style="dashed"; color="#444444"; fontcolor="#222222";
+ A[label=<<b>mcda_app</b><br/><font point-size="9">[Python, PySide6]</font><br/>12 écrans, contrôleurs MVC,<br/>calculs dans des QThread>,fillcolor="#438dd5"];
+ V[label=<<b>mcda_app.charts</b><br/><font point-size="9">[Plotly, Matplotlib]</font><br/>Barres, radar, heatmap,<br/>courbes de sensibilité, arbre>,fillcolor="#438dd5"];
+ K[label=<<b>mcda_core</b><br/><font point-size="9">[Python, NumPy, pandas]</font><br/>Modèle, validation, méthodes,<br/>agrégation, sensibilité — sans GUI>,fillcolor="#438dd5"];
+ I[label=<<b>mcda_core.io</b><br/><font point-size="9">[OpenPyXL, json, ReportLab]</font><br/>Persistance et export>,fillcolor="#438dd5"];
+ {rank=same; A; V}}
+F[label=<<b>Système de fichiers</b>>,fillcolor="#999999"]; P[label=<<b>Système de fusion (PFE)</b>>,fillcolor="#999999"];
+{rank=same; K; P}
+U->A[label="Utilise"]; A->V[label="Demande un graphique"]; A->K[label="Appelle [API Python]"]; V->K[label="Lit les résultats"];
+K->I[label="Charge / enregistre"]; I->F[label="Lit / écrit"]; P->K[label="Réutilise",style=dashed];}

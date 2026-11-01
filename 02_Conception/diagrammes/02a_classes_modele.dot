@@ -1,0 +1,43 @@
+digraph CL {
+  rankdir=TB; newrank=true; nodesep=0.35; ranksep=0.6; fontname="Arial";
+  node[shape=plain,fontname="Arial",fontsize=10]; edge[fontname="Arial",fontsize=9];
+  compound=true; label="Diagramme de classes (1/2) — Modèle, persistance, incertitude et risque"; labelloc=t; fontsize=16;
+subgraph "cluster_model" { label="mcda_core.model"; style="rounded,dashed"; color="#888888"; fontsize=12;
+"Problem" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#dae8fc" color="#555555"><tr><td align="center"><b>Problem</b></td></tr><tr><td align="left" sides="t">+ id: UUID<br align="left"/>+ name: str<br align="left"/>+ description: str<br align="left"/>+ date: date<br align="left"/>+ decision_maker: str<br align="left"/>+ kind: ProblemKind<br align="left"/></td></tr><tr><td align="left" sides="t">+ add_alternative(a)<br align="left"/>+ remove_alternative(id)<br align="left"/>+ add_criterion(c)<br align="left"/>+ remove_criterion(id)<br align="left"/>+ to_dict(): dict<br align="left"/></td></tr></table>>];
+"Alternative" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#dae8fc" color="#555555"><tr><td align="center"><b>Alternative</b></td></tr><tr><td align="left" sides="t">+ id: str<br align="left"/>+ name: str<br align="left"/>+ description: str<br align="left"/></td></tr><tr><td align="left" sides="t"> </td></tr></table>>];
+"Criterion" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#dae8fc" color="#555555"><tr><td align="center"><b>Criterion</b></td></tr><tr><td align="left" sides="t">+ id: str<br align="left"/>+ name: str<br align="left"/>+ unit: str<br align="left"/>+ direction: Direction<br align="left"/>+ weight: float<br align="left"/>+ pref: PreferenceFunction<br align="left"/></td></tr><tr><td align="left" sides="t"> </td></tr></table>>];
+"QualitativeScale" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#dae8fc" color="#555555"><tr><td align="center"><b>QualitativeScale</b></td></tr><tr><td align="left" sides="t">+ levels: dict[str, float]<br align="left"/></td></tr><tr><td align="left" sides="t">+ to_score(label): float<br align="left"/></td></tr></table>>];
+"DecisionMatrix" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#dae8fc" color="#555555"><tr><td align="center"><b>DecisionMatrix</b></td></tr><tr><td align="left" sides="t">+ values: ndarray<br align="left"/></td></tr><tr><td align="left" sides="t">+ set_value(a, c, v)<br align="left"/>+ get_value(a, c): float<br align="left"/>+ as_array(): ndarray<br align="left"/></td></tr></table>>];
+"PayoffMatrix" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#dae8fc" color="#555555"><tr><td align="center"><b>PayoffMatrix</b></td></tr><tr><td align="left" sides="t">+ values: ndarray<br align="left"/>+ states: list[str]<br align="left"/>+ probabilities: list[float]<br align="left"/></td></tr><tr><td align="left" sides="t"> </td></tr></table>>];
+"DecisionTree" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#dae8fc" color="#555555"><tr><td align="center"><b>DecisionTree</b></td></tr><tr><td align="left" sides="t">+ root: Node<br align="left"/></td></tr><tr><td align="left" sides="t">+ roll_back(): float<br align="left"/>+ optimal_path(): list<br align="left"/></td></tr></table>>];
+"Node" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#dae8fc" color="#555555"><tr><td align="center"><i>«abstract»</i><br/><b><i>Node</i></b></td></tr><tr><td align="left" sides="t">+ label: str<br align="left"/>+ children: list[Node]<br align="left"/></td></tr><tr><td align="left" sides="t"> </td></tr></table>>];
+"DecisionNode" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#dae8fc" color="#555555"><tr><td align="center"><b>DecisionNode</b></td></tr><tr><td align="left" sides="t"> </td></tr><tr><td align="left" sides="t"> </td></tr></table>>];
+"ChanceNode" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#dae8fc" color="#555555"><tr><td align="center"><b>ChanceNode</b></td></tr><tr><td align="left" sides="t">+ probabilities: list[float]<br align="left"/></td></tr><tr><td align="left" sides="t"> </td></tr></table>>];
+"TerminalNode" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#dae8fc" color="#555555"><tr><td align="center"><b>TerminalNode</b></td></tr><tr><td align="left" sides="t">+ payoff: float<br align="left"/></td></tr><tr><td align="left" sides="t"> </td></tr></table>>];
+"Direction" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#f5f5f5" color="#555555"><tr><td align="center"><i>«enumeration»</i><br/><b>Direction</b></td></tr><tr><td align="left" sides="t">MAX<br align="left"/>MIN<br align="left"/></td></tr></table>>];
+}
+subgraph "cluster_decision" { label="uncertainty · risk"; style="rounded,dashed"; color="#888888"; fontsize=12;
+"UncertaintyCriteria" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#e1d5e7" color="#555555"><tr><td align="center"><b>UncertaintyCriteria</b></td></tr><tr><td align="left" sides="t"> </td></tr><tr><td align="left" sides="t">+ wald(m)<br align="left"/>+ maximax(m)<br align="left"/>+ laplace(m)<br align="left"/>+ hurwicz(m, alpha)<br align="left"/>+ savage(m)<br align="left"/></td></tr></table>>];
+"RiskAnalyzer" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#e1d5e7" color="#555555"><tr><td align="center"><b>RiskAnalyzer</b></td></tr><tr><td align="left" sides="t"> </td></tr><tr><td align="left" sides="t">+ expected_value(m, p)<br align="left"/>+ evaluate_tree(tree)<br align="left"/></td></tr></table>>];
+}
+subgraph "cluster_io" { label="mcda_core.io"; style="rounded,dashed"; color="#888888"; fontsize=12;
+"ProblemRepository" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#f5f5f5" color="#555555"><tr><td align="center"><i>«interface»</i><br/><b>ProblemRepository</b></td></tr><tr><td align="left" sides="t"> </td></tr><tr><td align="left" sides="t">+ load(path): Problem<br align="left"/>+ save(problem, path)<br align="left"/></td></tr></table>>];
+"Json / ExcelRepository" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#f5f5f5" color="#555555"><tr><td align="center"><b>Json / ExcelRepository</b></td></tr><tr><td align="left" sides="t"> </td></tr><tr><td align="left" sides="t"> </td></tr></table>>];
+"ReportExporter" [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" bgcolor="#f5f5f5" color="#555555"><tr><td align="center"><b>ReportExporter</b></td></tr><tr><td align="left" sides="t"> </td></tr><tr><td align="left" sides="t">+ to_pdf()<br align="left"/>+ to_excel()<br align="left"/>+ to_json()<br align="left"/></td></tr></table>>];
+}
+"Problem"->"Alternative" [dir=back,arrowtail=diamond,arrowhead=none,headlabel="2..*",taillabel="1"];
+"Problem"->"Criterion" [dir=back,arrowtail=diamond,arrowhead=none,headlabel="1..*",taillabel="1"];
+"Problem"->"DecisionMatrix" [dir=back,arrowtail=diamond,arrowhead=none,headlabel="0..1",taillabel="1"];
+"Problem"->"PayoffMatrix" [dir=back,arrowtail=diamond,arrowhead=none,headlabel="0..1",taillabel="1"];
+"Problem"->"DecisionTree" [dir=back,arrowtail=diamond,arrowhead=none,headlabel="0..1",taillabel="1"];
+"Criterion"->"QualitativeScale" [dir=back,arrowtail=odiamond,arrowhead=none,headlabel="0..1",taillabel=""];
+"Criterion"->"Direction" [arrowhead=vee];
+"DecisionTree"->"Node" [dir=back,arrowtail=odiamond,arrowhead=none,headlabel="1",taillabel=""];
+"Node"->"DecisionNode" [dir=back,arrowtail=empty];
+"Node"->"ChanceNode" [dir=back,arrowtail=empty];
+"Node"->"TerminalNode" [dir=back,arrowtail=empty];
+"ProblemRepository"->"Json / ExcelRepository" [dir=back,arrowtail=empty,style=dashed];
+"UncertaintyCriteria"->"PayoffMatrix" [style=dashed,arrowhead=vee,color="#777777"];
+"RiskAnalyzer"->"DecisionTree" [style=dashed,arrowhead=vee,color="#777777"];
+"ProblemRepository"->"Problem" [style=dashed,arrowhead=vee,color="#777777"];
+}

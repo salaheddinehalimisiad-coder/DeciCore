@@ -1,0 +1,27 @@
+sequenceDiagram
+  autonumber
+  actor A as Analyste
+  participant V as AnalysisView
+  participant C as AnalysisController
+  participant S as SensitivityAnalyzer
+  participant R as RobustnessAnalyzer
+  participant M as MCDAMethod
+  participant Rec as Recommender
+  A->>V: Choisir critère, plage ±50 %, N = 1000
+  V->>C: run_sensitivity(params)
+  C->>S: vary_weight(critère, plage)
+  loop chaque pas de variation
+    S->>S: redistribuer les autres poids (Σ = 1)
+    S->>M: solve(matrix, w')
+    M-->>S: Ranking
+  end
+  S-->>C: courbes de rangs + poids critique
+  C->>R: monte_carlo(N)
+  loop N tirages de poids (Dirichlet)
+    R->>M: solve(matrix, w_i)
+    M-->>R: Ranking
+  end
+  R-->>C: fréquences de victoire, indice de stabilité
+  C->>Rec: recommend(comparison, robustness)
+  Rec-->>C: Recommendation
+  C-->>V: afficher courbes, histogramme, recommandation

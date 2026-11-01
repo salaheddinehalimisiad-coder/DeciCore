@@ -1,0 +1,29 @@
+flowchart LR
+  subgraph APP["mcda_app (Interface + Visualisation)"]
+    Vw[views<br/>8 écrans] --> Ct[controllers]
+    Ct --> Wk[workers QThread]
+    Ch[charts]
+  end
+  subgraph CORE["mcda_core (Modèle + Logique métier)"]
+    Mo[model]
+    Va[validation]
+    No[normalization]
+    We[weighting]
+    Me[methods<br/>SAW · TOPSIS · AHP · ELECTRE II · PROMETHEE II]
+    Re[registry]
+    Un[uncertainty]
+    Ri[risk]
+    Ag[aggregation]
+    Se[sensitivity]
+    Rc[recommendation]
+    Io[io]
+  end
+  Wk --> Va & Re & Un & Ri & Ag & Se & Rc
+  Ct --> Io
+  Ch --> Mo
+  Re --> Me
+  Me --> No & We & Mo
+  Se --> Me
+  Ag --> Mo
+  Va --> Mo
+  Io --> Mo

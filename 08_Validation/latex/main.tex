@@ -1,0 +1,1039 @@
+% ============================================================
+% Rapport de validation - DeciCore
+%   Logiciel générique d'aide à la décision multicritère
+% Auteurs : HALIMI Mohamed Salah Eddine, MEHALAEIN Souha Djihane
+% Module : MOAD (Méthodes et Outils d'Aide à la Décision)
+% Spécialité : SIAD (Système d'Information et Aide à la Décision)
+% ============================================================
+\documentclass[12pt, a4paper]{report}
+
+% ── Encadrant du module : à renseigner (laisser vide pour masquer) ──
+\newcommand*{\encadrant}{}
+
+% ── Encodage et langue ──────────────────────────────────────────
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+
+% ── Mise en page ────────────────────────────────────────────────
+\usepackage[a4paper, top=2.5cm, bottom=2.5cm, left=3cm, right=2.5cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\textsc{\footnotesize EMP}}
+\fancyhead[R]{\footnotesize\nouppercase{\leftmark}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.2pt}
+\setlength{\headheight}{15pt}
+
+% ── Style plain pour les pages de chapitre ──────────────────────
+\fancypagestyle{plain}{
+  \fancyhf{}
+  \fancyfoot[C]{\thepage}
+  \renewcommand{\headrulewidth}{0pt}
+  \renewcommand{\footrulewidth}{0.2pt}
+}
+
+% ── Graphiques et tableaux ──────────────────────────────────────
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{positioning, arrows.meta}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{caption}
+\usepackage{xcolor}
+\definecolor{marine}{RGB}{33,45,116}
+
+% ── Liens et références ─────────────────────────────────────────
+\usepackage[colorlinks=true, linkcolor=black, urlcolor=blue, citecolor=blue]{hyperref}
+\usepackage{cleveref}
+\usepackage{enumitem}
+
+% ── Titres de chapitres ─────────────────────────────────────────
+\usepackage{titlesec}
+\titleformat{\chapter}[display]
+  {\normalfont\Huge\bfseries}{\chaptertitlename\ \thechapter}{20pt}{\Huge}
+\titlespacing*{\chapter}{0pt}{-30pt}{20pt}
+
+% ── Acronymes ───────────────────────────────────────────────────
+\usepackage[nohyperlinks]{acronym}
+
+% ── Légendes en français ────────────────────────────────────────
+\addto\captionsfrench{\renewcommand{\tablename}{Tableau}\renewcommand{\listtablename}{Liste des tableaux}}
+
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+% ============================================================
+\begin{document}
+
+% ────────────────────────────────────────────────────────────
+% PAGE DE GARDE
+% ────────────────────────────────────────────────────────────
+\begin{titlepage}
+  \thispagestyle{empty}
+  \centering
+
+  % ── République et ministère ───────────────────────────────────
+  {\large \textbf{République Algérienne Démocratique et Populaire}}\\[0.15cm]
+  {\large Ministère de la Défense Nationale}\\[0.15cm]
+  {\large \textbf{École Militaire Polytechnique}}\\[0.1cm]
+  {\large \textit{Chahid Abderrahmane Taleb}}\\[0.6cm]
+
+  % ── Logo de l'école ──────────────────────────────────────────
+  \begin{minipage}{\textwidth}
+    \centering
+    \includegraphics[width=0.25\textwidth]{logo.png}
+    \par
+  \end{minipage}
+  \vspace{0.4cm}
+
+  % ── Ligne décorative ──────────────────────────────────────────
+  \rule{\linewidth}{0.8mm}\\[0.25cm]
+  {\Huge \bfseries Rapport de validation}\\[0.25cm]
+  \rule{\linewidth}{0.8mm}\\[0.6cm]
+
+  % ── Titre du projet ───────────────────────────────────────────
+  {\LARGE \bfseries DeciCore~: logiciel générique\\[0.1cm] d'aide à la décision multicritère}\\[0.4cm]
+
+  % ── Sous-titre ────────────────────────────────────────────────
+  {\large \textit{Validation des méthodes multicritères, des critères de décision\\[0.05cm]
+  dans l'incertitude et du traitement du risque}}\\[0.6cm]
+
+  % ── Spécialité et option ──────────────────────────────────────
+  \begin{center}
+    \large
+    \textbf{Module :} Méthodes et Outils d'Aide à la Décision (MOAD)\\[0.2cm]
+    \textbf{Spécialité :} Génie informatique\\[0.2cm]
+    \textbf{Option :} SIAD (Système d'Information et Aide à la Décision)
+  \end{center}
+
+  \vspace{0.6cm}
+
+  % ── Auteurs et encadreur ──────────────────────────────────────
+  \ifx\encadrant\empty
+    \begin{minipage}{\textwidth}
+      \centering\large
+      \textbf{RÉALISÉ PAR :}\\[0.2cm]
+      E.O.C : HALIMI Mohamed Salah Eddine\\
+      E.O.C : MEHALAEIN Souha Djihane
+    \end{minipage}
+  \else
+    \begin{minipage}{0.55\textwidth}
+      \begin{flushleft}\large
+        \textbf{RÉALISÉ PAR :}\\[0.2cm]
+        E.O.C : HALIMI Mohamed Salah Eddine\\
+        E.O.C : MEHALAEIN Souha Djihane
+      \end{flushleft}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.44\textwidth}
+      \begin{flushright}\large
+        \textbf{ENCADRÉ PAR :}\\[0.2cm]
+        \encadrant
+      \end{flushright}
+    \end{minipage}
+  \fi
+
+  \vspace{1.2cm}
+
+  % ── Année universitaire ───────────────────────────────────────
+  {\large \textbf{Année universitaire : 2025/2026}}
+
+  \vspace{0.8cm}
+\end{titlepage}
+
+\cleardoublepage
+
+% ────────────────────────────────────────────────────────────
+% RÉSUMÉ / ABSTRACT
+% ────────────────────────────────────────────────────────────
+\chapter*{Résumé}
+\addcontentsline{toc}{chapter}{Résumé}
+\thispagestyle{empty}
+
+Un logiciel d'aide à la décision n'a de valeur que si les classements qu'il
+produit sont justes~: une erreur de normalisation, un seuil mal interprété
+ou une agrégation incorrecte suffisent à faire recommander la mauvaise
+alternative, sans qu'aucun message d'erreur ne vienne alerter le décideur.
+Ce rapport présente la démarche de validation du logiciel \textbf{DeciCore},
+développé dans le cadre du travail pratique du module MOAD, qui met en
+œuvre cinq méthodes multicritères (SAW, TOPSIS, AHP,
+ELECTRE~II et PROMETHEE~II), cinq critères de décision dans l'incertitude,
+l'espérance mathématique et l'arbre de décision.
+
+La validation repose sur quatre sources de preuve complémentaires~:
+(i)~la comparaison avec les résultats publiés de sept jeux de données tirés
+de la littérature, de Hwang et Yoon pour TOPSIS jusqu'à Hillier et
+Lieberman pour l'arbre de décision~;
+(ii)~la comparaison croisée avec la bibliothèque indépendante pymcdm sur
+72~problèmes, dont 70~générés aléatoirement~;
+(iii)~des exemples calculés à la main pour chaque méthode~;
+(iv)~des propriétés mathématiques que toute méthode correcte doit respecter,
+comme le classement en tête d'une alternative dominante.
+
+L'ensemble est automatisé dans une suite de 349~tests, dont 346 réussissent
+et 3 sont ignorés par construction. Le cœur de calcul est couvert à
+97,4\,\%, pour un seuil d'acceptation fixé à 80\,\%. Les trois jeux de test
+exigés par le travail pratique sont traités de bout en bout par le même code,
+sans aucune adaptation propre à l'un d'eux.
+
+\vspace{0.5cm}
+{\sloppy\noindent\textbf{Mots-clés~:} aide multicritère à la décision, validation
+logicielle, TOPSIS, AHP, ELECTRE II, PROMETHEE II, décision dans
+l'incertitude, arbre de décision, tests automatisés.\par}
+
+\cleardoublepage
+
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+\thispagestyle{empty}
+
+A decision-support tool is only as good as the rankings it produces: a wrong
+normalization, a misread threshold or a faulty aggregation is enough to
+recommend the wrong alternative, with no error message to warn the decision
+maker. This report presents how \textbf{DeciCore}, the software developed for
+the practical work of the decision-support methods course (MOAD), was
+validated. DeciCore implements five multi-criteria methods (SAW, TOPSIS, AHP,
+ELECTRE~II and PROMETHEE~II), five criteria for decision under uncertainty,
+expected value and decision trees.
+
+Validation relies on four complementary kinds of evidence: (i)~agreement with
+the published results of seven datasets from the literature; (ii)~cross-checks
+against the independent pymcdm library on 72~problems, 70 of them randomly
+generated; (iii)~hand-computed examples for every method; (iv)~mathematical
+properties that any correct method must satisfy, such as ranking a dominant
+alternative first.
+
+Everything is automated in a suite of 349~tests, of which 346 pass and 3 are
+skipped by design. The computation core reaches 97.4\,\% statement coverage,
+against an acceptance threshold of 80\,\%. The three datasets required by the
+assignment are processed end to end by the same code, without any
+dataset-specific adaptation.
+
+\vspace{0.5cm}
+{\sloppy\noindent\textbf{Keywords~:} multi-criteria decision analysis, software
+validation, TOPSIS, AHP, ELECTRE II, PROMETHEE II, decision under
+uncertainty, decision tree, automated testing.\par}
+
+\cleardoublepage
+
+% ────────────────────────────────────────────────────────────
+% TABLE DES MATIÈRES
+% ────────────────────────────────────────────────────────────
+\tableofcontents
+\cleardoublepage
+
+% ────────────────────────────────────────────────────────────
+% LISTE DES FIGURES
+% ────────────────────────────────────────────────────────────
+\listoffigures
+\addcontentsline{toc}{chapter}{Liste des figures}
+\cleardoublepage
+
+% ────────────────────────────────────────────────────────────
+% LISTE DES TABLEAUX
+% ────────────────────────────────────────────────────────────
+\listoftables
+\addcontentsline{toc}{chapter}{Liste des tableaux}
+\cleardoublepage
+
+% ────────────────────────────────────────────────────────────
+% LISTE DES ACRONYMES
+% ────────────────────────────────────────────────────────────
+\chapter*{Liste des acronymes}
+\addcontentsline{toc}{chapter}{Liste des acronymes}
+\markboth{Liste des acronymes}{}
+\begin{acronym}[PROMETHEE]
+  \acro{AHP}{Analytic Hierarchy Process}
+  \acro{AMCD}{Aide Multicritère à la Décision}
+  \acro{ELECTRE}{ÉLimination Et Choix Traduisant la REalité}
+  \acro{MOAD}{Méthodes et Outils d'Aide à la Décision}
+  \acro{PROMETHEE}{Preference Ranking Organization METHod for Enrichment Evaluations}
+  \acro{RC}{Ratio de Cohérence}
+  \acro{SAW}{Simple Additive Weighting}
+  \acro{SIAD}{Système d'Information et Aide à la Décision}
+  \acro{TOPSIS}{Technique for Order of Preference by Similarity to Ideal Solution}
+  \acro{VEIP}{Valeur Espérée de l'Information Parfaite}
+\end{acronym}
+\cleardoublepage
+
+% ────────────────────────────────────────────────────────────
+% INTRODUCTION GÉNÉRALE
+% ────────────────────────────────────────────────────────────
+\chapter*{Introduction générale}
+\addcontentsline{toc}{chapter}{Introduction générale}
+\markboth{Introduction générale}{}
+
+L'aide multicritère à la décision s'intéresse aux situations dans lesquelles
+un décideur doit choisir, classer ou trier un ensemble d'alternatives évaluées
+selon plusieurs critères souvent contradictoires~: le fournisseur le moins
+cher n'est pas toujours le plus fiable, ni le plus rapide à livrer. Les méthodes
+proposées par la littérature, qu'elles relèvent de l'agrégation complète comme
+\ac{SAW}, \ac{TOPSIS} et \ac{AHP}, ou du surclassement comme ELECTRE~II et
+PROMETHEE~II, reposent sur des enchaînements de calculs dont chaque étape
+conditionne le résultat final~: normalisation des performances, pondération,
+calcul de distances, de concordances ou de flux, puis exploitation de ces
+grandeurs pour obtenir un classement.
+
+Le travail pratique du module \ac{MOAD} demande de concevoir un logiciel
+générique capable de traiter n'importe quel problème de ce type, et non un
+programme écrit pour un seul cas. Le logiciel DeciCore répond à cette exigence~:
+il sépare un cœur de calcul indépendant de l'interface, dans lequel chaque
+méthode est un composant interchangeable, d'une application de bureau qui
+permet de saisir un problème, de le valider, de lancer les méthodes, de
+comparer leurs résultats, d'en étudier la sensibilité et d'en produire un
+rapport. Il traite également les problèmes de décision dans l'incertitude
+et dans le risque, au moyen des critères de Wald, du Maximax, de Laplace, de
+Hurwicz et de Savage, de l'espérance mathématique et de l'arbre de décision.
+
+Cette généricité rend la question de la validation particulièrement délicate.
+Un logiciel écrit pour un seul exemple peut être vérifié en comparant ses
+sorties à un calcul fait à la main~; un logiciel générique doit au contraire
+être correct pour des données qu'il n'a jamais rencontrées. De plus, les
+erreurs propres à ce domaine sont silencieuses~: une inversion du sens d'un
+critère ou un seuil de discordance mal appliqué ne provoquent aucune
+interruption du programme, mais changent le classement, et donc la
+recommandation. Il est donc nécessaire de multiplier les sources de preuve
+et de les rendre reproductibles.
+
+L'objectif de ce rapport est de démontrer, pièces à l'appui, que DeciCore
+calcule juste, et de vérifier les deux critères d'acceptation fixés par le
+plan de développement pour la story S4-6~: une couverture des tests d'au moins
+80\,\% sur le cœur de calcul, et la comparaison des résultats avec des
+références. Il vérifie également la story S4-5, qui exige le traitement des
+trois problèmes du travail pratique sans modification du code.
+
+Le présent rapport est structuré en trois chapitres.
+
+Le Chapitre~I présente le cadre de la validation~: les critères d'acceptation,
+la stratégie de test retenue, son organisation en quatre niveaux et
+l'environnement dans lequel les mesures ont été réalisées. Le Chapitre~II est
+consacré à la validation des méthodes de calcul. Il confronte DeciCore aux
+résultats publiés de sept jeux de la littérature, à la bibliothèque
+indépendante pymcdm, à des exemples calculés à la main et à des propriétés
+mathématiques générales. Le Chapitre~III traite de la validation de bout en
+bout et de la qualité du logiciel~: le traitement des trois jeux obligatoires,
+la couverture des tests, les défauts découverts et corrigés pendant la
+validation, ainsi que les limites de la démarche.
+
+Ce travail s'achève par une conclusion générale qui statue sur les critères
+d'acceptation et résume les réserves à lever avant la livraison.
+\cleardoublepage
+
+% ============================================================
+% CHAPITRE I : CADRE DE LA VALIDATION
+% ============================================================
+\chapter{Cadre de la validation}
+
+\section{Introduction}
+
+Valider un logiciel d'aide à la décision consiste à établir que les
+résultats qu'il fournit sont ceux que donnerait une application correcte des
+méthodes, et non simplement que le programme s'exécute sans erreur. Cette
+distinction impose de définir précisément ce que l'on entend par
+\og résultat correct \fg{} pour chaque méthode, de disposer de références
+indépendantes du code à valider, et d'organiser les vérifications de manière
+à ce qu'elles puissent être rejouées après chaque modification.
+
+Ce chapitre présente d'abord les critères d'acceptation issus du plan de
+développement, puis la stratégie de test adoptée pour les vérifier. Il décrit
+ensuite l'organisation des tests en quatre niveaux, du calcul isolé jusqu'à la
+fenêtre complète de l'application, ainsi que l'environnement logiciel dans
+lequel les mesures rapportées dans ce document ont été obtenues.
+
+\section{Critères d'acceptation}
+
+Le plan de développement de DeciCore découpe le travail en sprints d'une
+semaine, chacun composé de stories assorties de critères d'acceptation
+vérifiables. Deux stories du sprint~4 sont concernées par ce rapport. La
+story S4-6, formulée du point de vue de l'enseignant, demande un rapport de
+validation et fixe deux critères~: une couverture des tests au moins égale à
+80\,\% sur le paquet \texttt{mcda\_core}, qui contient l'ensemble des calculs,
+et la comparaison des résultats obtenus avec des références. La story S4-5
+exige que le logiciel traite trois problèmes différents, à savoir le choix
+d'un fournisseur, d'un ordinateur portable et d'un projet d'investissement,
+sans aucun changement de code. Le Tableau~\ref{tab:criteres} récapitule ces critères
+et les résultats mesurés, détaillés dans la suite du rapport.
+
+\begin{table}[htbp]
+\centering
+\caption{Critères d'acceptation et résultats mesurés}
+\label{tab:criteres}
+\begin{tabularx}{\textwidth}{@{}l L L c@{}}
+\toprule
+\textbf{Story} & \textbf{Critère} & \textbf{Mesure obtenue} & \textbf{Verdict} \\
+\midrule
+S4-6 & Couverture du cœur de calcul $\geq 80\,\%$ & 97,4\,\% (2\,078 instructions, 53 non exécutées) & Atteint \\
+S4-6 & Résultats comparés à des références & 7 jeux publiés, pymcdm sur 72 problèmes, calculs à la main & Atteint \\
+S4-5 & Trois problèmes traités sans changer le code & Fournisseur, ordinateur portable, projet & Atteint \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Stratégie de test}
+
+La stratégie retenue repose sur un principe simple~: aucune vérification ne
+doit dépendre du code qu'elle vérifie. Une méthode dont la référence serait
+calculée par la même fonction que celle testée ne prouverait rien. Les
+références utilisées proviennent donc de quatre origines distinctes, chacune
+compensant les faiblesses des autres.
+
+Les \emph{résultats publiés} constituent la référence la plus forte, car ils
+ont été établis par les auteurs des méthodes ou par des ouvrages de référence,
+indépendamment de DeciCore. Leur limite tient à leur nombre réduit et au fait
+qu'ils sont souvent arrondis à deux ou trois décimales. La \emph{comparaison
+croisée} avec la bibliothèque pymcdm, écrite par d'autres auteurs, permet au
+contraire de multiplier les cas, y compris sur des données générées au hasard,
+avec une précision de $10^{-9}$. Les \emph{calculs à la main}, réalisés sur
+des exemples volontairement petits, permettent de contrôler chaque étape
+intermédiaire, et non seulement le classement final. Enfin, les
+\emph{propriétés mathématiques}, comme l'invariance du classement par
+permutation des alternatives, s'appliquent à n'importe quelles données et
+détectent des erreurs que des exemples particuliers pourraient laisser passer.
+
+Toutes ces vérifications sont écrites sous forme de tests automatisés à
+l'aide de l'outil pytest. Elles sont rejouées en une seule commande, ce qui
+permet de s'assurer qu'une correction ou une nouvelle fonctionnalité ne remet
+pas en cause un résultat déjà validé.
+
+\section{Organisation des tests}
+
+Les tests sont répartis en quatre niveaux, présentés dans la
+Figure~\ref{fig:niveaux}. Les tests unitaires vérifient chaque composant du cœur
+de calcul isolément~: le modèle de données, les normalisations, chaque
+méthode, l'agrégation des classements, l'analyse de sensibilité, les critères
+d'incertitude, l'arbre de décision, les règles de validation des données, le
+rapport ainsi que l'import et l'export Excel. Les tests de validation
+confrontent les méthodes aux références externes décrites au
+Chapitre~II. Les tests d'intégration vérifient la persistance dans la base
+SQLite~: enregistrement, relecture, historique des calculs, réglages des
+méthodes et compatibilité avec une base créée par une version antérieure du
+logiciel. Enfin, les tests d'interface pilotent la fenêtre complète et son
+contrôleur, sans écran, en simulant la saisie, le lancement des calculs,
+l'annulation des modifications et l'import d'un classeur.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  niveau/.style={draw=marine, very thick, rounded corners=2pt, fill=marine!6,
+                 minimum width=3.1cm, minimum height=1.55cm, align=center,
+                 font=\small},
+  fleche/.style={-{Stealth[length=2.5mm]}, thick, marine}]
+  \node[niveau] (u) {\textbf{Unitaires}\\178 tests};
+  \node[niveau, right=0.55cm of u] (v) {\textbf{Validation}\\85 tests};
+  \node[niveau, right=0.55cm of v] (i) {\textbf{Intégration}\\9 tests};
+  \node[niveau, right=0.55cm of i] (g) {\textbf{Interface}\\77 tests};
+  \draw[fleche] (u) -- (v); \draw[fleche] (v) -- (i); \draw[fleche] (i) -- (g);
+  \node[below=0.25cm of u, font=\footnotesize, align=center, text width=3.1cm]
+    {chaque composant du cœur, isolément};
+  \node[below=0.25cm of v, font=\footnotesize, align=center, text width=3.1cm]
+    {résultats publiés et pymcdm};
+  \node[below=0.25cm of i, font=\footnotesize, align=center, text width=3.1cm]
+    {base SQLite et réglages};
+  \node[below=0.25cm of g, font=\footnotesize, align=center, text width=3.1cm]
+    {fenêtre et contrôleur, sans écran};
+\end{tikzpicture}
+\caption{Organisation des 349 tests en quatre niveaux, du calcul isolé à l'application complète}
+\label{fig:niveaux}
+\end{figure}
+
+Un test d'architecture complète cette organisation. Il analyse le code source
+du paquet \texttt{mcda\_core} et échoue si celui-ci importe la moindre
+bibliothèque graphique. Cette règle garantit que le cœur de calcul reste
+réutilisable en dehors de l'application de bureau, ce qui est indispensable
+pour sa réutilisation dans des travaux ultérieurs.
+
+\section{Environnement de mesure}
+
+Les mesures présentées dans ce rapport ont été réalisées le 31~octobre~2026
+sur la version du code correspondant au commit \texttt{9e910ab} du dépôt
+Git. Le Tableau~\ref{tab:environnement} précise les versions des outils utilisés.
+Les tests d'interface sont exécutés grâce à la plateforme Qt
+\texttt{offscreen}, qui permet de construire et de piloter les fenêtres sans
+affichage. La qualité du code est en outre contrôlée par deux outils
+d'analyse statique~: ruff, qui vérifie le style et détecte les erreurs
+courantes, et mypy, qui vérifie la cohérence des types en mode strict sur les
+deux paquets du projet.
+
+\begin{table}[htbp]
+\centering
+\caption{Environnement logiciel des mesures}
+\label{tab:environnement}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Composant} & \textbf{Version} \\
+\midrule
+Système d'exploitation & Linux \\
+Python & 3.13.18 \\
+NumPy & 2.5.4 \\
+PySide6 (Qt) & 6.12.0 \\
+SQLAlchemy & 2.1.6 \\
+openpyxl & 3.1.5 \\
+pytest / pytest-cov & 9.2.0 / 7.1.0 \\
+pymcdm (référence externe) & 1.4.0 \\
+ruff / mypy & 0.17.3 / 2.4.1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Un script, \texttt{verifier\_decicore.bat}, placé à la racine du dossier du
+projet, rejoue l'ensemble de ces contrôles sous Windows, sur le poste de
+démonstration, et consigne leur résultat dans un fichier journal.
+
+\section{Conclusion}
+
+Ce chapitre a défini les critères d'acceptation de la validation et la
+stratégie retenue pour les vérifier. L'indépendance des références vis-à-vis
+du code testé, la diversité de leurs origines et l'automatisation complète
+des vérifications constituent les trois principes qui structurent la
+démarche. Le chapitre suivant applique cette stratégie aux méthodes de calcul
+elles-mêmes.
+
+% ============================================================
+% CHAPITRE II : VALIDATION DES MÉTHODES DE CALCUL
+% ============================================================
+\chapter{Validation des méthodes de calcul}
+
+\section{Introduction}
+
+Les méthodes mises en œuvre dans DeciCore ont été publiées, pour la plupart,
+il y a plusieurs décennies, et leurs auteurs les ont illustrées par des
+exemples numériques dont les résultats sont connus. Ces exemples constituent
+une base de comparaison naturelle. Ils ne suffisent cependant pas à valider
+un logiciel générique, car ils ne couvrent qu'un petit nombre de
+configurations.
+
+Ce chapitre présente successivement la comparaison avec les résultats publiés
+de sept jeux de données, la comparaison croisée avec la bibliothèque
+indépendante pymcdm, les vérifications réalisées sur des exemples calculés à
+la main, et enfin les propriétés mathématiques contrôlées sur l'ensemble des
+méthodes.
+
+\section{Comparaison avec les résultats publiés}
+
+Le catalogue de DeciCore contient treize jeux de données, répartis en trois
+catégories~: sept jeux publiés, deux jeux construits à partir d'offres réelles
+et quatre exemples pédagogiques. Pour chacun des sept jeux publiés, les
+données ont été saisies depuis leur source, consultée le 30~octobre~2026, et
+un test automatique vérifie que DeciCore retrouve le résultat écrit par
+l'auteur. Le Tableau~\ref{tab:publies} synthétise ces comparaisons.
+
+\begin{table}[htbp]
+\centering
+\caption{Comparaison avec les résultats publiés des sept jeux de la littérature}
+\label{tab:publies}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.5cm} >{\raggedright\arraybackslash}p{2.95cm} L >{\centering\arraybackslash}p{1.9cm}@{}}
+\toprule
+\textbf{Jeu (source)} & \textbf{Méthode} & \textbf{Résultat publié retrouvé} & \textbf{Tolérance} \\
+\midrule
+Avions de chasse \cite{hwang1981} & TOPSIS & Proximités A1~=~0,643~; A3~=~0,613~; A4~=~0,312~; A2~=~0,268 & $\pm 0{,}002$ \\
+Centrale hydroélectrique \cite{mareschal2016} & PROMETHEE~II & France en tête avec 50\,\% du poids sur la puissance~; Belgique avec 55\,\% sur les villages & exact \\
+Hypermarchés \cite{mareschal2016} & PROMETHEE~II & Sites de Bruges, puis de Namur, puis d'Anvers et de Bruxelles & exact \\
+Supports publicitaires \cite{mareschal2016} & PROMETHEE~II & Chaîne CMM nettement en tête & exact \\
+Choix d'une voiture \cite{saaty1980} & AHP & Poids 0,32~/~0,56~/~0,12~; ordre Miata, Civic, Saturn, Escort & $\pm 0{,}005$ \\
+Projet immobilier PDC \cite{anderson} & Incertitude, risque & Maximax, maximin et minimax regret~; espérances 7,8~/~12,2~/~14,2~; \ac{VEIP}~=~3,2 & exact \\
+Forage Goferbroke \cite{hillier2010} & Risque, arbre & Espérance 100~; \ac{VEIP}~=~142,5~; valeur de l'arbre 123 & $\pm 0{,}001$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Pour l'exemple de Hwang et Yoon, qui sert de référence classique à
+\ac{TOPSIS}, les quatre coefficients de proximité calculés par DeciCore
+coïncident avec ceux de la source à l'arrondi près, et l'ordre obtenu, A1,
+A3, A4, A2, est identique. La tolérance de $\pm 0{,}002$ correspond à
+l'arrondi à trois décimales pratiqué par la source.
+
+Les trois exercices de Mareschal portent sur PROMETHEE~II \cite{brans1985}. Le premier est
+particulièrement exigeant, car il utilise les six fonctions de préférence de
+la méthode, y compris la fonction gaussienne. La source ne donne pas les
+flux numériques, mais deux scénarios de pondération dont l'effet est décrit~:
+avec un poids de 50\,\% sur la puissance et de 10\,\% sur chacun des autres
+critères, la France passe en tête, tandis qu'avec 55\,\% sur le nombre de
+villages concernés et 9\,\% ailleurs, c'est la Belgique. DeciCore reproduit
+ces deux basculements. Pour les hypermarchés, le classement des douze sites
+respecte l'ordre des villes annoncé, et pour les supports publicitaires, la
+chaîne CMM est première avec un écart de flux net supérieur à 0,3 sur sa
+suivante, ce qui traduit l'avance \og nette \fg{} décrite par l'auteur.
+Dans ces trois cas, la somme des flux nets est nulle, comme l'exige la
+définition de PROMETHEE~II.
+
+L'exemple du choix d'une voiture appelle une remarque. La source calcule les
+priorités par la moyenne des colonnes normalisées de la matrice de
+comparaison, qui est une approximation, alors que la méthode d'origine de
+Saaty utilise le vecteur propre associé à la valeur propre maximale
+\cite{saaty1980}. DeciCore propose les trois méthodes de calcul usuelles,
+à savoir le vecteur propre, la moyenne des colonnes et la moyenne
+géométrique. Avec la moyenne des colonnes, les poids publiés sont retrouvés à
+0,005 près~; avec le vecteur propre, ils s'en écartent d'environ 0,015, ce qui
+est attendu. Dans les trois cas, le classement final est le même, et le ratio
+de cohérence reste inférieur au seuil de 0,1.
+
+Les deux derniers jeux valident la décision dans l'incertitude et dans le
+risque. Pour le cas Pittsburgh Development Corporation \cite{anderson}, les
+critères Maximax, maximin et minimax regret désignent chacun une taille de
+projet différente, ce qui en fait un excellent test~; DeciCore retrouve ces
+trois choix, la table des regrets, les trois espérances mathématiques et la
+\ac{VEIP} de 3,2~millions de dollars. Pour le cas Goferbroke \cite{hillier2010},
+le logiciel retrouve l'espérance de 100~milliers de dollars, la \ac{VEIP} de
+142,5 et, avec l'étude sismique, la valeur de l'arbre de 123 ainsi que la
+politique optimale~: réaliser l'étude, forer si elle est favorable et vendre
+le terrain sinon.
+
+\section{Comparaison croisée avec pymcdm}
+
+La bibliothèque pymcdm \cite{pymcdm2023} est une implémentation de référence
+des méthodes multicritères, développée indépendamment de DeciCore.
+L'accord entre deux implémentations écrites par des auteurs différents, sur
+des données qu'aucun des deux n'a choisies, rend très improbable une erreur
+de formule qui leur serait commune. Le Tableau~\ref{tab:pymcdm} présente les
+comparaisons réalisées.
+
+\begin{table}[htbp]
+\centering
+\caption{Comparaison croisée avec la bibliothèque pymcdm 1.4.0}
+\label{tab:pymcdm}
+\begin{tabularx}{\textwidth}{@{}l c L c@{}}
+\toprule
+\textbf{Méthode} & \textbf{Problèmes} & \textbf{Données} & \textbf{Écart toléré} \\
+\midrule
+SAW (min-max) & 1 & Jeu Fournisseur & $10^{-9}$ \\
+TOPSIS (vectorielle) & 21 & Jeu Fournisseur et 20 problèmes aléatoires de 2 à 11 alternatives et de 2 à 8 critères & $10^{-9}$ \\
+PROMETHEE~II & 50 & 10 problèmes aléatoires pour chacune des 5 fonctions de préférence communes, seuils tirés au hasard & $10^{-9}$ \\
+\midrule
+\textbf{Total} & \textbf{72} & & \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Sur les 72~problèmes, les scores calculés par DeciCore et par pymcdm sont
+égaux à $10^{-9}$ près, ce qui correspond à l'erreur d'arrondi des calculs en
+virgule flottante. Les problèmes aléatoires mélangent des critères à
+maximiser et à minimiser, ce qui permet de vérifier le traitement du sens des
+critères dans toutes ses combinaisons. Les générateurs aléatoires sont
+initialisés avec des graines fixes, de sorte que chaque exécution des tests
+porte exactement sur les mêmes données.
+
+\ac{AHP} et ELECTRE~II ne disposent pas d'équivalent exact dans pymcdm. Leur
+validation repose sur le jeu publié de la voiture pour \ac{AHP}, sur les
+valeurs de référence de Saaty et sur des calculs réalisés à la main,
+présentés dans la section suivante.
+
+\section{Vérification sur des exemples calculés à la main}
+
+Chaque méthode est également vérifiée sur un exemple de petite taille dont
+le calcul complet est reproduit en commentaire du test correspondant. Ces
+exemples ont l'avantage de permettre le contrôle des grandeurs
+intermédiaires~: matrices de concordance et de discordance pour ELECTRE~II,
+valeur propre maximale et ratio de cohérence pour \ac{AHP}, table des regrets
+pour le critère de Savage. Le Tableau~\ref{tab:main} les récapitule.
+
+\begin{table}[htbp]
+\centering
+\caption{Exemples calculés à la main}
+\label{tab:main}
+\small
+\begin{tabularx}{\textwidth}{@{}l L@{}}
+\toprule
+\textbf{Élément} & \textbf{Grandeurs vérifiées} \\
+\midrule
+SAW & Exemple $2 \times 2$ normalisé min-max~: scores 0,7 et 0,3 \\
+TOPSIS & Alternative dominante~: proximité égale à 1~; alternative dominée~: 0 \\
+AHP & Matrice de Saaty à trois critères~: $w \approx (0{,}637~;~0{,}258~;~0{,}105)$, $\lambda_{\max} \approx 3{,}0385$, $RC \approx 0{,}033$~; matrice cohérente~: $RC = 0$~; matrice incohérente signalée \\
+ELECTRE~II & Quatre alternatives, trois critères~: concordances 0,7 et 0,3, discordance 0,6, classement par distillation, traitement des cycles \\
+Agrégation & Borda (8, 7, 2, 1), Copeland, $\tau$ de Kendall égal à $4/6$, départage des ex æquo \\
+Incertitude & Trois actions et trois états~: Wald, Maximax, Laplace, Hurwicz ($\alpha = 0{,}6$), Savage, espérance, \ac{VEIP} égale à 16~; matrice de coûts traitée par changement de signe \\
+Arbre & $E[\text{lancer}] = 0{,}6 \times 100 + 0{,}4 \times (-30) - 20 = 28$~; avec étude préalable~: 28,5 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+L'exemple d'ELECTRE~II mérite d'être détaillé, car il exerce les deux
+mécanismes qui distinguent cette méthode. L'alternative~$a$ l'emporte sur~$b$
+sur les critères de poids 0,5 et 0,2, d'où une concordance de 0,7, et~$b$
+l'emporte sur~$a$ sur le critère de poids 0,3. La relation entre~$a$ et~$c$
+est en revanche bloquée par la discordance~: sur le troisième critère, l'écart
+défavorable à~$a$ représente 0,6 de l'étendue du critère, au-delà du seuil de
+0,5. Le test vérifie ces valeurs, puis le classement obtenu par distillation
+descendante et ascendante.
+
+\section{Propriétés mathématiques des méthodes}
+
+Les exemples, qu'ils soient publiés ou calculés à la main, ne portent que sur
+des données particulières. Les propriétés mathématiques complètent cette
+approche en s'appliquant à n'importe quelles données. Trois propriétés sont
+vérifiées sur les cinq méthodes multicritères. La première exige qu'une
+alternative qui domine toutes les autres, c'est-à-dire qui est au moins aussi
+bonne sur tous les critères et strictement meilleure sur l'un d'eux, soit
+classée première. La deuxième exige qu'une permutation des lignes de la
+matrice de décision permute les rangs de la même manière, sans rien changer
+d'autre~: le résultat ne doit pas dépendre de l'ordre de saisie. La troisième
+porte sur l'inversion d'un critère~: transformer un critère à maximiser en
+critère à minimiser, en inversant ses valeurs par une fonction décroissante,
+doit laisser le classement inchangé.
+
+Cette dernière propriété n'est vérifiée que pour ELECTRE~II et PROMETHEE~II.
+\ac{SAW}, \ac{TOPSIS} et \ac{AHP} dépendent de l'échelle des valeurs, et une
+transformation décroissante non linéaire peut légitimement modifier leur
+classement. Les trois tests correspondants sont donc volontairement ignorés,
+ce qui explique les trois tests signalés comme tels dans les résultats.
+
+PROMETHEE~II fait l'objet de vérifications supplémentaires~: chacune des six
+fonctions de préférence reste comprise entre 0 et 1 et croît avec l'écart de
+performance, la somme des flux nets est nulle, et les seuils incohérents,
+par exemple un seuil d'indifférence supérieur au seuil de préférence, sont
+refusés avec un message explicite.
+
+\section{Conclusion}
+
+Les quatre sources de preuve convergent. Les résultats publiés des sept jeux
+de la littérature sont retrouvés, pymcdm donne les mêmes scores que DeciCore
+sur 72~problèmes, les grandeurs intermédiaires des exemples calculés à la
+main sont exactes, et les propriétés générales sont respectées par toutes les
+méthodes auxquelles elles s'appliquent. Le chapitre suivant s'intéresse au
+logiciel dans son ensemble~: le traitement complet des trois jeux du travail
+pratique, la couverture des tests et les défauts découverts pendant la
+validation.
+
+% ============================================================
+% CHAPITRE III : VALIDATION DE BOUT EN BOUT
+% ============================================================
+\chapter{Validation de bout en bout et qualité logicielle}
+
+\section{Introduction}
+
+La justesse des méthodes ne suffit pas à garantir celle des résultats
+présentés au décideur. Entre la saisie d'un problème et l'affichage de la
+recommandation interviennent de nombreux composants~: la validation des
+données, l'enregistrement en base, le passage des réglages aux méthodes,
+l'agrégation des classements et la mise en forme des nombres. Une erreur dans
+l'un d'eux peut fausser une recommandation calculée par ailleurs
+correctement.
+
+Ce chapitre présente d'abord le traitement complet des trois jeux exigés par
+le travail pratique, puis la couverture des tests, les défauts découverts et
+corrigés au cours de la validation, et enfin les limites de la démarche.
+
+\section{Traitement des trois jeux obligatoires}
+
+Les trois problèmes du travail pratique sont traités par le même logiciel,
+sans aucune ligne de code propre à l'un d'eux~: seules les données changent.
+Chacun est chargé, validé, calculé par les cinq méthodes, agrégé, puis exporté
+au cours des tests d'interface. Le Tableau~\ref{tab:jeux} présente les classements
+obtenus avec les poids et les paramètres par défaut. Pour le jeu du
+fournisseur, la valeur volontairement laissée vide dans l'exemple, le délai
+de livraison du fournisseur~D, a été complétée à 13~jours, la validation des
+données bloquant le calcul tant qu'une valeur manque.
+
+\begin{table}[htbp]
+\centering
+\caption{Classements des trois jeux obligatoires (le signe = indique un ex æquo)}
+\label{tab:jeux}
+\small
+\begin{tabularx}{\textwidth}{@{}l L L L@{}}
+\toprule
+\textbf{Méthode} & \textbf{Fournisseur} (5 $\times$ 6) & \textbf{Ordinateur} (5 $\times$ 6) & \textbf{Projet} (4 $\times$ 5) \\
+\midrule
+SAW & C, E, A, B, D & P1, P3, P2, P5, P4 & PR1, PR3, PR4, PR2 \\
+TOPSIS & E, C, A, B, D & P2, P3, P1, P5, P4 & PR1, PR4, PR3, PR2 \\
+AHP & E, C, A, B, D & P3, P1, P5, P2, P4 & PR4, PR1, PR3, PR2 \\
+ELECTRE~II & C = E, D, A = B & P1, P3, P2, P5, P4 & PR1, PR3 = PR4, PR2 \\
+PROMETHEE~II & C, A, E, B, D & P1, P2, P3, P5, P4 & PR3, PR1, PR4, PR2 \\
+\midrule
+\textbf{Agrégé} & \textbf{C}, E, A, B, D & \textbf{P1}, P3, P2, P5, P4 & \textbf{PR1}, PR3 = PR4, PR2 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Le classement agrégé est obtenu par le rang moyen, départagé par la règle de
+Borda puis par celle de Copeland. Les alternatives recommandées sont le
+fournisseur~C, le portable~P1 et l'unité de recyclage PR1, chacune classée
+première par trois méthodes sur cinq. La Figure~\ref{fig:resultats} montre l'écran
+des résultats de DeciCore pour le jeu du fournisseur.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/ecran_resultats.png}
+\caption{Écran Résultats de DeciCore pour le jeu du fournisseur}
+\label{fig:resultats}
+\end{figure}
+
+Les méthodes ne s'accordent pas toujours, et ce désaccord est attendu, car
+elles ne modélisent pas la préférence de la même façon. Le cas le plus
+marquant concerne le fournisseur~D, classé dernier par quatre méthodes et
+troisième par ELECTRE~II. L'examen des matrices intermédiaires en donne
+l'explication. Aucune alternative ne surclasse~D~: le fournisseur~A
+l'emporte sur lui pour 75\,\% du poids des critères, mais l'écart de prix,
+D étant le moins cher, produit une discordance de 0,67, supérieure au seuil
+de 0,50~; le fournisseur~B, quant à lui, n'atteint pas la concordance requise,
+avec 0,60 pour un seuil de 0,65. N'étant battu par personne, D remonte dans
+le préordre. Ce comportement est conforme à la logique du surclassement, qui
+refuse de compenser un très mauvais score sur un critère par de bons scores
+ailleurs \cite{roy1985}.
+
+DeciCore rend ces désaccords visibles au lieu de les masquer. L'écran
+Comparaison, présenté à la Figure~\ref{fig:comparaison}, affiche les rangs de
+chaque méthode et la matrice des coefficients $\tau$ de Kendall
+\cite{kendall1938}, qui mesure l'accord entre deux classements. Pour le jeu
+du fournisseur, \ac{TOPSIS} et \ac{AHP} donnent des classements identiques
+($\tau = 1$), alors qu'ELECTRE~II ne s'accorde avec les autres méthodes qu'à
+0,45 au mieux, et à 0,22 seulement avec PROMETHEE~II. La recommandation
+produite par le logiciel en tient compte et nomme les méthodes qui la
+soutiennent.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/ecran_comparaison.png}
+\caption{Écran Comparaison~: rangs par méthode et accord mesuré par le $\tau$ de Kendall}
+\label{fig:comparaison}
+\end{figure}
+
+\section{Couverture des tests}
+
+La couverture mesure la proportion des instructions du code exécutées au
+moins une fois par la suite de tests. Elle ne prouve pas l'absence d'erreur,
+mais une instruction jamais exécutée n'a, par définition, jamais été
+vérifiée. La suite complète comporte 349~tests, qui s'exécutent en moins
+d'une demi-minute~: 346 réussissent, 3 sont ignorés pour la raison exposée au
+Chapitre~II, et aucun n'échoue. Les outils d'analyse statique ne signalent
+aucune anomalie, ruff sur l'ensemble du code et mypy en mode strict sur les
+54~fichiers source.
+
+Le cœur de calcul est couvert à 97,4\,\%, pour un seuil d'acceptation de
+80\,\%. La Figure~\ref{fig:couverture} détaille cette couverture par module~: tous
+les modules dépassent le seuil, le moins couvert étant celui de la
+recommandation et du rapport, à 96,2\,\%. L'interface graphique, dont la
+couverture n'est pas visée par le critère d'acceptation, atteint 84\,\%.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  xbar, width=0.66\textwidth, height=9.2cm,
+  xmin=0, xmax=108, xlabel={Instructions exécutées (\%)},
+  symbolic y coords={recommendation, methods, io, sensitivity, validation,
+                     model, risk, racine, uncertainty, normalization,
+                     formatting, aggregation},
+  ytick=data, y tick label style={font=\small},
+  yticklabels={{recommendation (rapport)}, {methods (5 méthodes)},
+               {io (base, import, export)}, {sensitivity}, {validation (règles)},
+               {model (problème)}, {risk (arbre)}, {racine du paquet},
+               {uncertainty}, {normalization}, {formatting (nombres)},
+               {aggregation (consensus)}},
+  clip=false,
+  bar width=7pt, enlarge y limits=0.06,
+  nodes near coords, nodes near coords style={font=\scriptsize},
+  every node near coord/.append style={/pgf/number format/.cd, fixed,
+    precision=1, use comma},
+  axis x line*=bottom, axis y line*=left,
+  xtick={0,20,40,60,80,100},
+]
+\addplot[fill=marine!75, draw=marine] coordinates {
+  (96.2,recommendation) (96.3,methods) (96.6,io) (97.7,sensitivity)
+  (98.6,validation) (99.2,model) (99.5,risk) (100,racine)
+  (100,uncertainty) (100,normalization) (100,formatting) (100,aggregation)};
+\draw[dashed, thick, gray]
+  ({axis cs:80,recommendation}|-{rel axis cs:0,0}) --
+  ({axis cs:80,recommendation}|-{rel axis cs:0,1})
+  node[above, font=\scriptsize, black, yshift=1pt] {seuil S4-6 : 80\,\%};
+\end{axis}
+\end{tikzpicture}
+\caption{Couverture des tests du cœur de calcul par module (97,4\,\% au total)}
+\label{fig:couverture}
+\end{figure}
+
+\section{Défauts découverts et corrigés}
+
+La validation et la revue de code qui l'a accompagnée ont mis au jour douze
+défauts. Aucun ne concernait les formules des méthodes elles-mêmes~: tous
+portaient sur l'enregistrement, l'affichage ou la saisie. Leur gravité n'était
+pas moindre pour autant, puisque plusieurs d'entre eux pouvaient conduire le
+décideur à lire un résultat qui ne correspondait plus à ses données. Chacun a
+été corrigé et est désormais couvert par un test de non-régression. Le
+Tableau~\ref{tab:defauts} les présente.
+
+\begin{table}[htbp]
+\centering
+\caption{Défauts découverts et corrigés pendant la validation}
+\label{tab:defauts}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.6cm} L@{}}
+\toprule
+\textbf{Défaut} & \textbf{Conséquence pour l'utilisateur} \\
+\midrule
+Réglages des méthodes non enregistrés & Un problème rouvert pouvait donner d'autres résultats \\
+Réglages conservés d'un problème au suivant & Normalisation, seuils ELECTRE et coefficient de Hurwicz d'un ancien problème appliqués au nouveau \\
+Nom de normalisation inconnu accepté & Erreur de calcul survenant plus tard, loin de sa cause \\
+Taille minimale de fenêtre de $920 \times 714$ pixels & Sur un écran d'ordinateur portable agrandi à 125 ou 150\,\%, la fenêtre débordait au lieu de remplir l'écran \\
+Résultats maintenus après une modification & Un classement périmé restait affiché \\
+Réenregistrement destructif & L'historique des calculs était effacé \\
+Noms en double par renommage & Deux alternatives ou deux critères pouvaient porter le même nom \\
+Bouton d'ajout & Arrêt du programme lorsque le nom proposé existait déjà \\
+Page des critères & Un traitement supplémentaire déclenché à chaque ajout de critère \\
+Modification du nom ou de la date & Les résultats étaient effacés sans raison \\
+Écriture des nombres & La valeur 10 affichée \og 1 \fg{} et la valeur \og $-0$ \fg{} possible dans le rapport \\
+Erreur isolée d'une méthode & Une erreur d'\ac{AHP} sur une valeur nulle empêchait l'affichage des quatre autres méthodes \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Le défaut le plus significatif concernait l'enregistrement. La base de
+données conservait le problème et ses seuils PROMETHEE, mais pas les autres
+réglages~: normalisation de \ac{SAW}, seuils d'ELECTRE~II, matrices de
+comparaison d'\ac{AHP}, coefficient de Hurwicz et arbre de décision. Un
+problème rouvert le lendemain pouvait donc produire un classement différent
+de celui obtenu la veille, sans que rien ne le signale. La correction
+enregistre désormais l'ensemble de ces réglages, sous une forme versionnée,
+dans une table dédiée créée automatiquement, de sorte qu'une base produite
+par une version antérieure du logiciel reste lisible sans manipulation. Un
+test vérifie qu'un problème enregistré puis rouvert dans une nouvelle session
+donne exactement les mêmes classements pour les cinq méthodes.
+
+\section{Limites de la démarche}
+
+La démarche présente plusieurs limites qu'il convient d'expliciter. En
+premier lieu, les mesures de ce rapport ont été réalisées sous Linux. Le bon
+fonctionnement de l'application a été constaté à la main sur le poste
+Windows de démonstration, notamment son ouverture en plein écran, mais la
+suite complète des tests doit encore y être rejouée au moyen du script
+\texttt{verifier\_decicore.bat}.
+
+En deuxième lieu, \ac{AHP} et ELECTRE~II ne disposent pas d'une référence
+indépendante automatisée équivalente à pymcdm. Leur validation repose sur un
+jeu publié pour \ac{AHP}, sur les valeurs de référence de Saaty et sur des
+calculs à la main, ce qui couvre moins de configurations que les
+comparaisons aléatoires dont bénéficient \ac{TOPSIS} et PROMETHEE~II.
+
+En troisième lieu, lorsque les sources publient des valeurs arrondies à deux
+ou trois décimales, la comparaison tolère l'écart d'arrondi correspondant,
+compris entre $\pm 0{,}002$ et $\pm 0{,}005$. Toutes les autres comparaisons
+sont exactes ou réalisées à $10^{-9}$ près. Enfin, les données des deux jeux
+d'offres réelles, les abonnements Idoom Fibre et les prix des smartphones,
+reflètent la situation au moment de leur consultation et peuvent avoir évolué
+depuis.
+
+\section{Conclusion}
+
+Le logiciel traite les trois problèmes du travail pratique de bout en bout,
+sans adaptation, et rend visibles les désaccords entre méthodes au lieu de
+les masquer. La couverture des tests dépasse largement le seuil fixé, et les
+défauts découverts au cours de la validation ont tous été corrigés et
+verrouillés par des tests. La principale réserve concerne l'exécution de la
+suite complète sur le poste Windows de démonstration.
+
+\cleardoublepage
+
+% ────────────────────────────────────────────────────────────
+% CONCLUSION GÉNÉRALE
+% ────────────────────────────────────────────────────────────
+\chapter*{Conclusion générale}
+\addcontentsline{toc}{chapter}{Conclusion générale}
+\markboth{Conclusion générale}{}
+
+Ce rapport avait pour objet de démontrer que DeciCore calcule juste, et de
+statuer sur les critères d'acceptation des stories S4-5 et S4-6 du plan de
+développement. La difficulté propre à ce domaine tient au caractère
+silencieux des erreurs~: un logiciel d'aide à la décision qui se trompe ne
+s'arrête pas, il recommande simplement la mauvaise alternative. La démarche
+adoptée a donc reposé sur la multiplication de références indépendantes du
+code testé et sur l'automatisation complète des vérifications.
+
+\paragraph{Synthèse des résultats.}
+Les deux critères de la story S4-6 sont atteints. La couverture du cœur de
+calcul s'élève à 97,4\,\%, pour un seuil de 80\,\%, et chaque module dépasse
+ce seuil. Les résultats ont été comparés à quatre types de références~: les
+résultats publiés de sept jeux de la littérature, tous retrouvés~; la
+bibliothèque indépendante pymcdm, qui donne les mêmes scores sur 72~problèmes
+à $10^{-9}$ près~; des exemples calculés à la main, dont les grandeurs
+intermédiaires sont exactes~; et des propriétés mathématiques générales,
+respectées par toutes les méthodes auxquelles elles s'appliquent. Le critère
+de la story S4-5 est également atteint, les trois jeux du travail pratique
+étant traités par le même code.
+
+\paragraph{Apports de la validation.}
+Au-delà de la confirmation des calculs, la validation a permis de découvrir
+et de corriger douze défauts qui, sans affecter les formules, pouvaient
+conduire le décideur à lire un résultat qui ne correspondait plus à ses
+données. Le plus significatif d'entre eux, la perte des réglages des
+méthodes à la réouverture d'un problème, aurait pu produire des
+recommandations différentes d'une session à l'autre.
+
+\paragraph{Réserves.}
+La suite complète des tests doit encore être rejouée sur le poste Windows de
+démonstration, et son résultat devra compléter ce rapport avant la
+livraison. Par ailleurs, la validation d'\ac{AHP} et d'ELECTRE~II gagnerait à
+être renforcée par une seconde implémentation de référence, comparable à
+celle dont bénéficient \ac{TOPSIS} et PROMETHEE~II.
+
+\cleardoublepage
+
+% ────────────────────────────────────────────────────────────
+% BIBLIOGRAPHIE
+% ────────────────────────────────────────────────────────────
+\addcontentsline{toc}{chapter}{Bibliographie}
+\begin{thebibliography}{99}
+
+\bibitem{hwang1981}
+Ching-Lai Hwang, Kwangsun Yoon.
+\textit{Multiple Attribute Decision Making: Methods and Applications}.
+Springer, 1981.
+
+\bibitem{saaty1980}
+Thomas L. Saaty.
+\textit{The Analytic Hierarchy Process}.
+McGraw-Hill, 1980.
+
+\bibitem{roy1985}
+Bernard Roy.
+\textit{Méthodologie multicritère d'aide à la décision}.
+Economica, 1985.
+
+\bibitem{brans1985}
+Jean-Pierre Brans, Philippe Vincke.
+A preference ranking organisation method (The PROMETHEE method for multiple
+criteria decision-making).
+\textit{Management Science}, 31(6)~:647--656, 1985.
+
+\bibitem{mareschal2016}
+Bertrand Mareschal.
+\textit{Exercises with Visual PROMETHEE}.
+Université libre de Bruxelles, 2016.
+\url{https://bertrand.mareschal.web.ulb.be/assets/exercises-vp-2016.pdf}
+
+\bibitem{anderson}
+David R. Anderson, Dennis J. Sweeney, Thomas A. Williams et al.
+\textit{An Introduction to Management Science}, chapitre
+\og Decision Analysis \fg{} (cas Pittsburgh Development Corporation).
+Cengage Learning.
+
+\bibitem{hillier2010}
+Frederick S. Hillier, Gerald J. Lieberman.
+\textit{Introduction to Operations Research}, chapitre
+\og Decision Analysis \fg{} (cas Goferbroke Company).
+9\textsuperscript{e} édition, McGraw-Hill, 2010.
+
+\bibitem{kendall1938}
+Maurice G. Kendall.
+A new measure of rank correlation.
+\textit{Biometrika}, 30(1-2)~:81--93, 1938.
+
+\bibitem{pymcdm2023}
+Bartłomiej Kizielewicz, Andrii Shekhovtsov, Wojciech Sałabun.
+pymcdm -- The universal library for solving multi-criteria decision-making
+problems.
+\textit{SoftwareX}, 22~:101368, 2023.
+
+\end{thebibliography}
+
+\end{document}

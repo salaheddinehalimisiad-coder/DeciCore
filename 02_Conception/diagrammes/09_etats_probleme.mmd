@@ -1,0 +1,13 @@
+stateDiagram-v2
+  [*] --> Brouillon : créer
+  Brouillon --> Incomplet : ajouter alternatives / critères
+  Incomplet --> Invalide : valider (erreurs)
+  Incomplet --> Valide : valider (aucune erreur bloquante)
+  Invalide --> Incomplet : corriger
+  Valide --> Calculé : lancer les méthodes
+  Calculé --> Analysé : sensibilité + robustesse
+  Analysé --> Recommandé : générer la recommandation
+  Calculé --> Incomplet : modifier une donnée
+  Analysé --> Incomplet : modifier une donnée
+  Recommandé --> Incomplet : modifier une donnée
+  Recommandé --> [*] : exporter / fermer
