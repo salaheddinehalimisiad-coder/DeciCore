@@ -27,18 +27,22 @@ from PySide6.QtWidgets import (
     QTableView,
     QTableWidget,
     QTableWidgetItem,
+    QTabWidget,
     QVBoxLayout,
     QWidget,
 )
 
 from mcda_app import theme
+from mcda_app.charts import RadarChart
 from mcda_app.controllers.project import ProjectController
 from mcda_app.icons import icon
 from mcda_app.views.common import Page, page_header, paint_rank, section_title
 from mcda_app.views.models import AlternativesModel, CriteriaModel, MatrixModel
 from mcda_core.formatting import fr_number, parse_number
 from mcda_core.methods import MethodRegistry, MethodResult
+from mcda_core.methods.ahp import priorities
 from mcda_core.model import Criterion, Direction, Problem, ProblemKind
+from mcda_core.normalization import min_max
 from mcda_core.validation import Level, ValidationReport
 
 
@@ -80,25 +84,31 @@ class ProblemPage(Page):
         form.addRow("Date", self.date)
         form.addRow("Décideur", self.decision_maker)
         kinds = QVBoxLayout()
+        kinds.setSpacing(2)
         self.kind_buttons: dict[ProblemKind, QRadioButton] = {}
-        for kind, label in (
-            (
-                ProblemKind.MULTICRITERIA,
-                "Multicritère : SAW, TOPSIS, AHP, ELECTRE II, PROMETHEE II",
-            ),
-            (
-                ProblemKind.UNCERTAINTY,
-                "Décision dans l'incertitude : Wald, Maximax, Laplace, Hurwicz, Savage",
-            ),
-            (ProblemKind.RISK, "Décision dans le risque : espérance, arbre de décision"),
-        ):
+        for kind, label, detail in (
+            (ProblemKind.MULTICRITERIA, "Multicritère",
+             "Classer des alternatives selon plusieurs critères pondérés "
+             "(SAW, TOPSIS, AHP, ELECTRE II, PROMETHEE II)."),
+            (ProblemKind.UNCERTAINTY, "Décision dans l'incertitude",
+             "Matrice des gains sans probabilités (Wald, Maximax, Laplace, Hurwicz, Savage)."),
+            (ProblemKind.RISK, "Décision dans le risque",
+             "Probabilités connues : espérance mathématique, arbre de décision."),
+        ):  # fmt: skip
             button = QRadioButton(label)
+            button.setStyleSheet("font-weight: 600")
+            button.setToolTip(detail)
             self.kind_buttons[kind] = button
             kinds.addWidget(button)
+            hint = QLabel(detail)
+            hint.setObjectName("sub")
+            hint.setWordWrap(True)
+            hint.setContentsMargins(24, 0, 0, 6)
+            kinds.addWidget(hint)
         form.addRow("Type", kinds)
         wrapper = QWidget()
         wrapper.setLayout(form)
-        wrapper.setMaximumWidth(820)
+        wrapper.setMaximumWidth(900)
         self.layout_.addWidget(wrapper)
         self.layout_.addWidget(section_title("Contenu du problème"))
         self.summary = QLabel()
@@ -118,6 +128,8 @@ class ProblemPage(Page):
             button.toggled.connect(lambda on, k=kind: self._kind_toggled(on, k))
         controller.structure_changed.connect(self.load)
         controller.problem_changed.connect(self._summary)
+        controller.results_changed.connect(lambda _r: self._summary())
+        controller.params_changed.connect(self._summary)
         self.load()
 
     def _description_changed(self) -> None:
@@ -143,20 +155,42 @@ class ProblemPage(Page):
         self._summary()
 
     def _summary(self) -> None:
-        p = self.controller.problem
+        c, p = self.controller, self.controller.problem
         filled = sum(p.filled_count(row) for row in range(len(p.alternatives)))
         total = len(p.alternatives) * len(p.criteria)
         n_max = sum(1 for criterion in p.criteria if criterion.direction == Direction.MAX)
-        missing = [i.message for i in self.controller.report.by_code("V-03")]
-        color = theme.ERROR if missing else theme.MUTED
+        missing = [i.message for i in c.report.by_code("V-03")]
+        names = ", ".join(a.name for a in p.alternatives[:6])
+        if len(p.alternatives) > 6:  # noqa: PLR2004
+            names += ", …"
+        weighting, weighting_detail = "Saisie directe", f"Σ = {fr_number(p.weights.sum(), 3)}"
+        if c.ahp_pairwise is not None:
+            weighting = "AHP"
+            weighting_detail = f"CR = {fr_number(priorities(c.ahp_pairwise, c.ahp_method)[3], 3)}"
+        last = (
+            (f"{c.last_run:%d/%m/%Y %H:%M}", f"{len(c.results)} méthode(s)")
+            if c.results and c.last_run
+            else ("—", "aucun calcul depuis l'ouverture")
+        )
+        missing_text = ("Manque : " + "; ".join(missing[:2])) if missing else "complète"
+        rows = (
+            ("Alternatives", str(len(p.alternatives)), names, theme.MUTED),
+            ("Critères", str(len(p.criteria)),
+             f"{n_max} à maximiser, {len(p.criteria) - n_max} à minimiser", theme.MUTED),
+            ("Valeurs renseignées", f"{filled} / {total}", missing_text,
+             theme.ERROR if missing else theme.OK),
+            ("Pondération", weighting, weighting_detail, theme.MUTED),
+            ("Dernier calcul", last[0], last[1], theme.MUTED),
+        )  # fmt: skip
+        body = "".join(
+            f"<tr><td style='padding:6px 12px;border-bottom:1px solid #e4e4de'>{label}</td>"
+            f"<td style='padding:6px 12px;border-bottom:1px solid #e4e4de'><b>{value}</b></td>"
+            f"<td style='padding:6px 12px;border-bottom:1px solid #e4e4de;color:{color}'>"
+            f"{detail}</td></tr>"
+            for label, value, detail, color in rows
+        )
         self.summary.setText(
-            f"<table cellpadding='4'>"
-            f"<tr><td>Alternatives</td><td><b>{len(p.alternatives)}</b></td></tr>"
-            f"<tr><td>Critères</td><td><b>{len(p.criteria)}</b> "
-            f"<span style='color:{theme.MUTED}'>({n_max} à maximiser, "
-            f"{len(p.criteria) - n_max} à minimiser)</span></td></tr>"
-            f"<tr><td>Valeurs renseignées</td><td><b>{filled} / {total}</b> "
-            f"<span style='color:{color}'>{'; '.join(missing[:2])}</span></td></tr></table>"
+            f"<table cellspacing='0' style='border:1px solid #dcdcd5' width='100%'>{body}</table>"
         )
 
 
@@ -445,9 +479,12 @@ class ResultsPage(Page):
         self.checks: dict[str, QCheckBox] = {}
         run = QPushButton(icon("play", "#ffffff"), "Lancer les méthodes")
         run.setObjectName("primary")
+        run.setToolTip("Calcule les méthodes cochées (F5)")
         self.layout_.addWidget(
             page_header("Résultats", "Rangs par méthode (1 = meilleur) et étapes de calcul.", run)
         )
+        self.run_info = QLabel()
+        self.run_info.setObjectName("sub")
         row = QHBoxLayout()
         for name in MethodRegistry.names():
             box = QCheckBox(name)
@@ -456,17 +493,32 @@ class ResultsPage(Page):
             row.addWidget(box)
         row.addStretch(1)
         self.layout_.addLayout(row)
+        self.layout_.addWidget(self.run_info)
 
         top = QSplitter(Qt.Orientation.Horizontal)
+        top.setChildrenCollapsible(False)
         self.ranks = QTableWidget()
         self.ranks.verticalHeader().setVisible(False)
         self.ranks.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        self.ranks.setAccessibleName("Rangs par méthode")
+        self.ranks.setMinimumWidth(320)
         top.addWidget(self.ranks)
-        self.chart = BarChart()
-        top.addWidget(self.chart)
-        top.setSizes([560, 520])
-        self.layout_.addWidget(top, 2)
+        charts = self._build_charts()
+        top.addWidget(charts)
+        top.setStretchFactor(0, 3)
+        top.setStretchFactor(1, 2)
+        self.layout_.addWidget(top, 3)
 
+        self._build_steps()
+
+        run.clicked.connect(self.run)
+        self.chart_method.currentIndexChanged.connect(self._show_chart)
+        controller.results_changed.connect(self.show_results)
+        self.step_choice.currentIndexChanged.connect(self._show_step)
+        self.show_results([])
+
+    def _build_steps(self) -> None:
+        """Étapes de calcul (au choix) et journal « Sortie » du dernier calcul."""
         steps_row = QHBoxLayout()
         steps_row.addWidget(section_title("Étapes de calcul"))
         self.step_choice = QComboBox()
@@ -474,13 +526,37 @@ class ResultsPage(Page):
         self.layout_.addLayout(steps_row)
         self.steps = QTableWidget()
         self.steps.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
-        self.steps.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+        steps_header = self.steps.horizontalHeader()
+        steps_header.setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
+        steps_header.setStretchLastSection(True)  # en-têtes lisibles en entier
         self.layout_.addWidget(self.steps, 2)
+        self.layout_.addWidget(section_title("Sortie"))
+        self.console = QPlainTextEdit()
+        self.console.setReadOnly(True)
+        self.console.setObjectName("console")
+        self.console.setMaximumHeight(130)
+        self.console.setAccessibleName("Journal du dernier calcul")
+        self.layout_.addWidget(self.console)
 
-        run.clicked.connect(self.run)
-        controller.results_changed.connect(self.show_results)
-        self.step_choice.currentIndexChanged.connect(self._show_step)
-        self.show_results([])
+    def _build_charts(self) -> QTabWidget:
+        """Onglets « Scores » (barres d'une méthode au choix) et « Profils » (radar)."""
+        charts = QTabWidget()
+        charts.setMinimumWidth(320)
+        scores = QWidget()
+        scores_layout = QVBoxLayout(scores)
+        scores_layout.setContentsMargins(6, 6, 6, 6)
+        chooser = QHBoxLayout()
+        chooser.addWidget(QLabel("Méthode affichée"))
+        self.chart_method = QComboBox()
+        self.chart_method.setAccessibleName("Méthode affichée dans le graphique des scores")
+        chooser.addWidget(self.chart_method, 1)
+        scores_layout.addLayout(chooser)
+        self.chart = BarChart()
+        scores_layout.addWidget(self.chart, 1)
+        charts.addTab(scores, "Scores")
+        self.radar = RadarChart()
+        charts.addTab(self.radar, "Profils (radar)")
+        return charts
 
     def run(self) -> None:
         names = [n for n, box in self.checks.items() if box.isChecked()]
@@ -502,16 +578,19 @@ class ResultsPage(Page):
 
     def show_results(self, results: list[MethodResult]) -> None:
         p = self.controller.problem
-        names = {a.id: a.name for a in p.alternatives}
         headers = ["Alternative", *(r.method for r in results)]
         if results:
             headers.append("Rang moyen")
         self.ranks.clear()
         self.ranks.setColumnCount(len(headers))
-        self.ranks.setHorizontalHeaderLabels(headers)
+        # en-têtes longs sur deux lignes (« PROMETHEE / II ») : la table tient dans sa largeur
+        self.ranks.setHorizontalHeaderLabels(
+            [h.replace(" ", "\n", 1) if len(h) > 8 else h for h in headers]  # noqa: PLR2004
+        )
         header = self.ranks.horizontalHeader()
         header.setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
-        header.setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
+        header.setStretchLastSection(True)  # en-têtes sur deux lignes : tout tient en largeur
+        header.setMinimumSectionSize(56)
         mean_rank = {
             a.id: float(np.mean([r.rank_of(a.id) for r in results])) for a in p.alternatives
         } if results else {}  # fmt: skip
@@ -528,7 +607,16 @@ class ResultsPage(Page):
             mean_item = QTableWidgetItem(fr_number(mean_rank[alt.id], 2))
             mean_item.setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
             self.ranks.setItem(i, len(headers) - 1, mean_item)
-        self.chart.show_result(results[-1] if results else None, names)
+        self.chart_method.blockSignals(True)
+        current = self.chart_method.currentText()
+        self.chart_method.clear()
+        self.chart_method.addItems([r.method for r in results])
+        if current in [r.method for r in results]:
+            self.chart_method.setCurrentText(current)
+        self.chart_method.blockSignals(False)
+        self._show_chart()
+        self._show_radar(results)
+        self._show_run_info(results)
         self.step_choice.blockSignals(True)
         self.step_choice.clear()
         for result in results:
@@ -536,6 +624,46 @@ class ResultsPage(Page):
                 self.step_choice.addItem(f"{result.method} · {key}", (result, key))
         self.step_choice.blockSignals(False)
         self._show_step()
+
+    def _show_chart(self) -> None:
+        results = self.controller.results
+        names = {a.id: a.name for a in self.controller.problem.alternatives}
+        chosen = next((r for r in results if r.method == self.chart_method.currentText()), None)
+        self.chart.show_result(chosen, names)
+
+    def _show_run_info(self, results: list[MethodResult]) -> None:
+        c = self.controller
+        if not results or c.last_run is None:
+            self.run_info.setText(
+                "Aucun calcul : cochez les méthodes puis « Lancer les méthodes »."
+            )
+            self.console.setPlainText("")
+            return
+        weights = "poids AHP" if c.ahp_pairwise is not None else "poids saisis"
+        self.run_info.setText(
+            f"Calcul du {c.last_run:%d/%m/%Y à %H:%M} · {len(results)} méthode(s) · {weights} · "
+            f"normalisation {c.normalization}"
+        )
+        colors = {"ok": theme.OK, "error": theme.ERROR, "info": theme.WARNING}
+        lines = [
+            f"<span style='color:{colors.get(level, theme.TEXT)}'>[{stamp}] {text}</span>"
+            for stamp, level, text in c.run_log
+        ]
+        self.console.clear()
+        self.console.appendHtml("<br>".join(line.replace(" ", "&nbsp;") for line in lines))
+
+    def _show_radar(self, results: list[MethodResult]) -> None:
+        """Profils min-max (1 = meilleure valeur du critère), mieux classées d'abord."""
+        p = self.controller.problem
+        matrix = p.matrix
+        if not results or np.isnan(matrix).any():
+            self.radar.show_profiles([], [], None, [])
+            return
+        mean = [np.mean([r.rank_of(a) for r in results]) for a in p.alternative_ids]
+        order = [int(i) for i in np.argsort(mean, kind="stable")]
+        self.radar.show_profiles([c.name for c in p.criteria],
+                                 [a.name for a in p.alternatives],
+                                 min_max(matrix, p.directions), order)  # fmt: skip
 
     def _show_step(self) -> None:
         data = self.step_choice.currentData()

@@ -18,6 +18,7 @@ from mcda_app.views.analysis_pages import (  # noqa: E402
     parse_saaty,
     saaty_text,
 )
+from mcda_app.workers import wait_for_tasks  # noqa: E402
 
 
 @pytest.fixture
@@ -105,6 +106,9 @@ def test_sensitivity_page(window):
     assert "reste premier" in page.sweep_text.text()
     page.samples.setValue(100)
     page._monte_carlo()
+    assert wait_for_tasks()  # calcul dans un thread de travail (ENF-06)
+    assert "Indice de stabilité" in page.robustness_text.text()
+    assert page.run_button.isEnabled()
     shares = [page.acceptability.item(3, r).text() for r in range(5)]
     assert page.acceptability.rowCount() == 5
     assert any("%" in s for s in shares)

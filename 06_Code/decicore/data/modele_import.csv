@@ -1,0 +1,7 @@
+﻿Alternative;Prix;Qualité;Délai
+#sens;min;max;min
+#poids;0,4;0,35;0,25
+#unité;DA;/5;jours
+Fournisseur A;1200;4;10
+Fournisseur B;1100;3;14
+Fournisseur C;1350;5;7

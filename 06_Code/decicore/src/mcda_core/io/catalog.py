@@ -15,7 +15,7 @@ from typing import Any
 
 import numpy as np
 
-from mcda_core.io import samples
+from mcda_core.io import datasets_cdc, samples
 from mcda_core.methods.ahp import priorities
 from mcda_core.model import Alternative, Criterion, Direction, Problem, ProblemKind
 from mcda_core.risk import Node, NodeKind
@@ -429,6 +429,52 @@ CATALOG: tuple[Dataset, ...] = (
         consulted="30/10/2026",
         note="prix indicatifs relevés sur un comparateur, variables selon le revendeur.",
         tags=("offre réelle", "Algérie"),
+    ),
+    Dataset(
+        "menon", "A1 · Fournisseurs durables (Menon et Ravi) · TOPSIS", Category.PUBLISHED,
+        ProblemKind.MULTICRITERIA,
+        "Menon R.R. et Ravi V., Using AHP-TOPSIS methodologies in the selection of sustainable "
+        "suppliers in an electronics supply chain, Cleaner Materials 5 (2022) 100130",
+        datasets_cdc.menon_ravi_suppliers,
+        url="https://doi.org/10.1016/j.clema.2022.100130",
+        consulted="22/11/2026",
+        published_result="proximités TOPSIS S1 = 0,7217 ; S2 = 0,2518 ; S3 = 0,5548 ; "
+        "S4 = 0,3635 ; S5 = 0,8534 ; S6 = 0,4909 (classement S5, S1, S3, S6, S4, S2).",
+        note="poids AHP du tableau 7 ; celui d'ECD (0,0091) est déduit du tableau 10.",
+        tags=("jeu A1 du sujet", "TOPSIS", "fournisseurs"),
+    ),
+    Dataset(
+        "bearings", "A2 · Roulements SKF 6205-2RSH (8 offres)", Category.REAL,
+        ProblemKind.MULTICRITERIA,
+        "fiches produit de huit distributeurs en ligne (prix HT, délai, stock, avis, retours, "
+        "franco, conformité) relevées le 22/11/2026",
+        datasets_cdc.skf_bearing_offers,
+        url=datasets_cdc.BEARING_SOURCES[0],
+        consulted="22/11/2026",
+        note="autres sources : " + " ; ".join(datasets_cdc.BEARING_SOURCES[1:]),
+        tags=("jeu A2 du sujet", "offre réelle", "qualitatif", "RSE"),
+    ),
+    Dataset(
+        "laptops", "B · Portables (fiches constructeurs)", Category.REAL,
+        ProblemKind.MULTICRITERIA,
+        "fiches techniques et boutiques officielles Apple, HP, Samsung et Lenovo (PSREF), "
+        "relevées le 22/11/2026",
+        datasets_cdc.laptops_manufacturers,
+        url=datasets_cdc.LAPTOP_SOURCES[0],
+        consulted="22/11/2026",
+        note="autres sources : " + " ; ".join(datasets_cdc.LAPTOP_SOURCES[1:])
+        + ". Dell, Microsoft, ASUS et Acer n'affichaient pas de prix public exploitable.",
+        tags=("jeu B du sujet", "offre réelle"),
+    ),
+    Dataset(
+        "capacity", "D · Capacité de production · incertitude", Category.TEACHING,
+        ProblemKind.UNCERTAINTY, "données construites (jeu D du sujet)",
+        datasets_cdc.production_capacity, tags=("jeu D du sujet", "incertitude"),
+    ),
+    Dataset(
+        "disagree", "G · Désaccord entre méthodes", Category.TEACHING,
+        ProblemKind.MULTICRITERIA, "données construites (jeu G du sujet)",
+        datasets_cdc.methods_disagreement, tags=("jeu G du sujet", "agrégation"),
     ),
     Dataset(
         "supplier", "A · Fournisseur de pièces usinées", Category.TEACHING,

@@ -8,7 +8,7 @@
 \documentclass[12pt, a4paper]{report}
 
 % ── Encadrant du module : à renseigner (laisser vide pour masquer) ──
-\newcommand*{\encadrant}{}
+\newcommand*{\encadrant}{Col. BEGHDAD BAY Kada}
 
 % ── Encodage et langue ──────────────────────────────────────────
 \usepackage[utf8]{inputenc}
@@ -182,9 +182,9 @@ Lieberman pour l'arbre de décision~;
 (iv)~des propriétés mathématiques que toute méthode correcte doit respecter,
 comme le classement en tête d'une alternative dominante.
 
-L'ensemble est automatisé dans une suite de 349~tests, dont 346 réussissent
+L'ensemble est automatisé dans une suite de 457~tests, dont 454 réussissent
 et 3 sont ignorés par construction. Le cœur de calcul est couvert à
-97,4\,\%, pour un seuil d'acceptation fixé à 80\,\%. Les trois jeux de test
+97,6\,\%, pour un seuil d'acceptation fixé à 80\,\%. Les trois jeux de test
 exigés par le travail pratique sont traités de bout en bout par le même code,
 sans aucune adaptation propre à l'un d'eux.
 
@@ -215,7 +215,7 @@ generated; (iii)~hand-computed examples for every method; (iv)~mathematical
 properties that any correct method must satisfy, such as ranking a dominant
 alternative first.
 
-Everything is automated in a suite of 349~tests, of which 346 pass and 3 are
+Everything is automated in a suite of 457~tests, of which 454 pass and 3 are
 skipped by design. The computation core reaches 97.4\,\% statement coverage,
 against an acceptance threshold of 80\,\%. The three datasets required by the
 assignment are processed end to end by the same code, without any
@@ -374,7 +374,7 @@ et les résultats mesurés, détaillés dans la suite du rapport.
 \toprule
 \textbf{Story} & \textbf{Critère} & \textbf{Mesure obtenue} & \textbf{Verdict} \\
 \midrule
-S4-6 & Couverture du cœur de calcul $\geq 80\,\%$ & 97,4\,\% (2\,078 instructions, 53 non exécutées) & Atteint \\
+S4-6 & Couverture du cœur de calcul $\geq 80\,\%$ & 97,6\,\% (2\,565 instructions, 62 non exécutées) & Atteint \\
 S4-6 & Résultats comparés à des références & 7 jeux publiés, pymcdm sur 72 problèmes, calculs à la main & Atteint \\
 S4-5 & Trois problèmes traités sans changer le code & Fournisseur, ordinateur portable, projet & Atteint \\
 \bottomrule
@@ -444,7 +444,7 @@ l'annulation des modifications et l'import d'un classeur.
   \node[below=0.25cm of g, font=\footnotesize, align=center, text width=3.1cm]
     {fenêtre et contrôleur, sans écran};
 \end{tikzpicture}
-\caption{Organisation des 349 tests en quatre niveaux, du calcul isolé à l'application complète}
+\caption{Organisation des 457 tests en quatre niveaux, du calcul isolé à l'application complète}
 \label{fig:niveaux}
 \end{figure}
 
@@ -743,15 +743,15 @@ données bloquant le calcul tant qu'une valeur manque.
 \small
 \begin{tabularx}{\textwidth}{@{}l L L L@{}}
 \toprule
-\textbf{Méthode} & \textbf{Fournisseur} (5 $\times$ 6) & \textbf{Ordinateur} (5 $\times$ 6) & \textbf{Projet} (4 $\times$ 5) \\
+\textbf{Méthode} & \textbf{Fournisseur} (5 $\times$ 6) & \textbf{Ordinateur} (5 $\times$ 6) & \textbf{Projet} (5 $\times$ 5) \\
 \midrule
-SAW & C, E, A, B, D & P1, P3, P2, P5, P4 & PR1, PR3, PR4, PR2 \\
-TOPSIS & E, C, A, B, D & P2, P3, P1, P5, P4 & PR1, PR4, PR3, PR2 \\
-AHP & E, C, A, B, D & P3, P1, P5, P2, P4 & PR4, PR1, PR3, PR2 \\
-ELECTRE~II & C = E, D, A = B & P1, P3, P2, P5, P4 & PR1, PR3 = PR4, PR2 \\
-PROMETHEE~II & C, A, E, B, D & P1, P2, P3, P5, P4 & PR3, PR1, PR4, PR2 \\
+SAW & C, E, A, B, D & P1, P3, P2, P5, P4 & PR1, PR3, PR4, PR5, PR2 \\
+TOPSIS & E, C, A, B, D & P2, P3, P1, P5, P4 & PR1, PR4, PR5, PR3, PR2 \\
+AHP & E, C, A, B, D & P3, P1, P5, P2, P4 & PR4, PR1, PR3, PR5, PR2 \\
+ELECTRE~II & C = E, D, A = B & P1, P3, P2, P5, P4 & PR1 = PR3, PR4, PR2 = PR5 \\
+PROMETHEE~II & C, A, E, B, D & P1, P2, P3, P5, P4 & PR1, PR3, PR4, PR5, PR2 \\
 \midrule
-\textbf{Agrégé} & \textbf{C}, E, A, B, D & \textbf{P1}, P3, P2, P5, P4 & \textbf{PR1}, PR3 = PR4, PR2 \\
+\textbf{Agrégé} & \textbf{C}, E, A, B, D & \textbf{P1}, P3, P2, P5, P4 & \textbf{PR1}, PR3, PR4, PR5, PR2 \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -759,7 +759,7 @@ PROMETHEE~II & C, A, E, B, D & P1, P2, P3, P5, P4 & PR3, PR1, PR4, PR2 \\
 Le classement agrégé est obtenu par le rang moyen, départagé par la règle de
 Borda puis par celle de Copeland. Les alternatives recommandées sont le
 fournisseur~C, le portable~P1 et l'unité de recyclage PR1, chacune classée
-première par trois méthodes sur cinq. La Figure~\ref{fig:resultats} montre l'écran
+première par au moins trois méthodes sur cinq. La Figure~\ref{fig:resultats} montre l'écran
 des résultats de DeciCore pour le jeu du fournisseur.
 
 \begin{figure}[htbp]
@@ -799,38 +799,113 @@ soutiennent.
 \label{fig:comparaison}
 \end{figure}
 
+\section{Jeux du cahier des charges et validations complémentaires}
+
+Le §~13 du cahier des charges impose des jeux de test précis. Le
+Tableau~\ref{tab:jeux_cdc} indique, pour chacun, la source des données et ce
+qu'il vérifie~; tous sont livrés dans le catalogue du logiciel et, sous forme
+de classeurs Excel et de fichiers JSON, dans le dossier \texttt{data}.
+
+\begin{table}[htbp]
+\centering
+\caption{Jeux exigés par le cahier des charges et résultat de leur traitement}
+\label{tab:jeux_cdc}
+\small
+\begin{tabularx}{\textwidth}{@{}l l L@{}}
+\toprule
+\textbf{Jeu} & \textbf{Taille} & \textbf{Source et résultat} \\
+\midrule
+A1 Fournisseurs (littérature) & $6 \times 16$ & Menon et Ravi (2022)~\cite{menon2022}~: les six coefficients de proximité \ac{TOPSIS} publiés sont retrouvés à $10^{-4}$ près, avec le même classement S5, S1, S3, S6, S4, S2 \\
+A2 Fournisseurs réels & $8 \times 7$ & Offres de huit distributeurs pour le roulement SKF 6205-2RSH, relevées le 22/11/2026~; six critères qualitatifs, dont un critère de conformité (RSE)~; relu depuis Excel sans perte \\
+B Ordinateur portable & $4 \times 7$ & Fiches et boutiques officielles Apple, HP, Samsung et Lenovo~; les quatre autres constructeurs n'affichaient pas de prix public exploitable \\
+C Choix de projet & $5 \times 5$ & Données construites~; critères de natures différentes, dont un qualitatif \\
+D Incertitude & $4 \times 4$ & Données construites~: Wald, Maximax, Laplace et Savage désignent trois stratégies différentes, et Hurwicz bascule selon $\alpha$ \\
+E Risque & --- & Jeux PDC et Goferbroke (Chapitre~II) et lancement d'une gamme \\
+F Cas limites & --- & $2 \times 1$, $2 \times 2$, $50 \times 20$, critère constant, ex aequo, alternative dominée, valeurs nulles ou négatives, poids nuls~: 13~tests dédiés \\
+G Désaccord & $4 \times 4$ & Données construites~: les cinq méthodes désignent quatre gagnants différents, le consensus est de 40\,\% \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{ELECTRE~II face à une source publiée.}
+Huang et Chen (2005)~\cite{huang2005} publient, pour un cas de réaménagement
+portuaire à six alternatives, les matrices de concordance et de discordance,
+les seuils ($p^- = 0{,}5$, $p^0 = 0{,}55$, $p^* = 0{,}6$, $q^0 = 0{,}15$) et
+les préordres obtenus. À partir de ces matrices, la construction des
+surclassements fort et faible et la double distillation de DeciCore redonnent
+exactement, pour la discordance par somme des écarts et $q^* = 0{,}20$, le
+préordre descendant $V' = $ \{1,2,3,6\}, \{4,5\}, le préordre ascendant
+$V'' = $ \{1,6\}, \{2,3,4,5\} et le classement final $V = $ \{1,6\}, \{2,3\},
+\{4,5\}. Pour d'autres valeurs de $q^*$, le tableau publié n'est pas cohérent
+d'une ligne à l'autre (les préordres $V'$ et $V''$ semblent intervertis)~;
+ces cas ne sont donc pas retenus comme référence. Les formules de concordance
+et de discordance de la source diffèrent légèrement de celles de DeciCore,
+d'où une validation de l'étape de classement à partir des matrices publiées.
+
+\paragraph{Désaccord entre méthodes.}
+La Figure~\ref{fig:desaccord} montre l'écran Comparaison sur le jeu~G~: chaque
+méthode retient un gagnant différent, ce que révèlent la carte de chaleur des
+rangs, la colonne \og 1ers rangs \fg{} et le niveau de consensus. C'est
+précisément le cas pour lequel l'agrégation et l'analyse de sensibilité sont
+indispensables.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/ecran_desaccord.png}
+\caption{Jeu G~: les méthodes divergent, l'agrégation tranche}
+\label{fig:desaccord}
+\end{figure}
+
+\paragraph{Chaîne complète et scénario de démonstration.}
+Deux tests parcourent le logiciel de bout en bout. Le premier, sur les jeux
+A1, A2, B et C, passe par un fichier JSON, valide les données, lance les cinq
+méthodes, agrège, recommande, étudie la sensibilité et produit le rapport
+HTML, le classeur Excel et le fichier JSON des résultats. Le second rejoue
+dans l'application le scénario de démonstration du §~12~: créer le problème,
+ajouter les fournisseurs et les critères, saisir les données et les poids,
+lancer les méthodes, comparer, analyser la sensibilité, afficher la
+recommandation et exporter le PDF, le classeur et le JSON~; il vérifie aussi
+que chaque calcul est tracé dans la base.
+
+\paragraph{Performances (ENF-04).}
+Sur le poste de développement (Windows~11, Python~3.13), les cinq méthodes
+traitent un problème de $50 \times 20$ en 0,03~s au total, pour une exigence
+d'une seconde. 10\,000~tirages de Monte-Carlo prennent de 1,4~s (\ac{SAW}) à
+6,0~s (\ac{AHP}) selon la méthode, pour une exigence de 10~s. Ces deux
+exigences sont vérifiées par des tests automatisés.
+
 \section{Couverture des tests}
 
 La couverture mesure la proportion des instructions du code exécutées au
 moins une fois par la suite de tests. Elle ne prouve pas l'absence d'erreur,
 mais une instruction jamais exécutée n'a, par définition, jamais été
-vérifiée. La suite complète comporte 349~tests, qui s'exécutent en moins
-d'une demi-minute~: 346 réussissent, 3 sont ignorés pour la raison exposée au
+vérifiée. La suite complète comporte 457~tests, qui s'exécutent en une
+minute environ sous Windows~11~: 454 réussissent, 3 sont ignorés pour la raison exposée au
 Chapitre~II, et aucun n'échoue. Les outils d'analyse statique ne signalent
 aucune anomalie, ruff sur l'ensemble du code et mypy en mode strict sur les
-54~fichiers source.
+64~fichiers source.
 
-Le cœur de calcul est couvert à 97,4\,\%, pour un seuil d'acceptation de
+Le cœur de calcul est couvert à 97,6\,\%, pour un seuil d'acceptation de
 80\,\%. La Figure~\ref{fig:couverture} détaille cette couverture par module~: tous
-les modules dépassent le seuil, le moins couvert étant celui de la
-recommandation et du rapport, à 96,2\,\%. L'interface graphique, dont la
-couverture n'est pas visée par le critère d'acceptation, atteint 84\,\%.
+les modules dépassent le seuil, le moins couvert étant celui des échanges de
+fichiers (import Excel, CSV et JSON), à 96,2\,\%. L'interface graphique, dont
+la couverture n'est pas visée par le critère d'acceptation, atteint 89\,\%.
 
 \begin{figure}[htbp]
 \centering
 \begin{tikzpicture}
 \begin{axis}[
-  xbar, width=0.66\textwidth, height=9.2cm,
+  xbar, width=0.66\textwidth, height=9.8cm,
   xmin=0, xmax=108, xlabel={Instructions exécutées (\%)},
-  symbolic y coords={recommendation, methods, io, sensitivity, validation,
+  symbolic y coords={io, methods, sensitivity, validation, recommendation,
                      model, risk, racine, uncertainty, normalization,
-                     formatting, aggregation},
+                     formatting, aggregation, weighting},
   ytick=data, y tick label style={font=\small},
-  yticklabels={{recommendation (rapport)}, {methods (5 méthodes)},
-               {io (base, import, export)}, {sensitivity}, {validation (règles)},
+  yticklabels={{io (base, import, export)}, {methods (5 méthodes)},
+               {sensitivity}, {validation (règles)}, {recommendation (rapport)},
                {model (problème)}, {risk (arbre)}, {racine du paquet},
                {uncertainty}, {normalization}, {formatting (nombres)},
-               {aggregation (consensus)}},
+               {aggregation (consensus)}, {weighting (entropie, AHP)}},
   clip=false,
   bar width=7pt, enlarge y limits=0.06,
   nodes near coords, nodes near coords style={font=\scriptsize},
@@ -840,22 +915,23 @@ couverture n'est pas visée par le critère d'acceptation, atteint 84\,\%.
   xtick={0,20,40,60,80,100},
 ]
 \addplot[fill=marine!75, draw=marine] coordinates {
-  (96.2,recommendation) (96.3,methods) (96.6,io) (97.7,sensitivity)
-  (98.6,validation) (99.2,model) (99.5,risk) (100,racine)
-  (100,uncertainty) (100,normalization) (100,formatting) (100,aggregation)};
+  (96.2,io) (96.3,methods) (98.3,sensitivity) (98.6,validation)
+  (99.1,recommendation) (99.2,model) (99.5,risk) (100,racine)
+  (100,uncertainty) (100,normalization) (100,formatting) (100,aggregation)
+  (100,weighting)};
 \draw[dashed, thick, gray]
-  ({axis cs:80,recommendation}|-{rel axis cs:0,0}) --
-  ({axis cs:80,recommendation}|-{rel axis cs:0,1})
+  ({axis cs:80,io}|-{rel axis cs:0,0}) --
+  ({axis cs:80,io}|-{rel axis cs:0,1})
   node[above, font=\scriptsize, black, yshift=1pt] {seuil S4-6 : 80\,\%};
 \end{axis}
 \end{tikzpicture}
-\caption{Couverture des tests du cœur de calcul par module (97,4\,\% au total)}
+\caption{Couverture des tests du cœur de calcul par module (97,6\,\% au total)}
 \label{fig:couverture}
 \end{figure}
 
 \section{Défauts découverts et corrigés}
 
-La validation et la revue de code qui l'a accompagnée ont mis au jour douze
+La validation et la revue de code qui l'a accompagnée ont mis au jour quinze
 défauts. Aucun ne concernait les formules des méthodes elles-mêmes~: tous
 portaient sur l'enregistrement, l'affichage ou la saisie. Leur gravité n'était
 pas moindre pour autant, puisque plusieurs d'entre eux pouvaient conduire le
@@ -884,6 +960,9 @@ Page des critères & Un traitement supplémentaire déclenché à chaque ajout d
 Modification du nom ou de la date & Les résultats étaient effacés sans raison \\
 Écriture des nombres & La valeur 10 affichée \og 1 \fg{} et la valeur \og $-0$ \fg{} possible dans le rapport \\
 Erreur isolée d'une méthode & Une erreur d'\ac{AHP} sur une valeur nulle empêchait l'affichage des quatre autres méthodes \\
+Export JSON & Un problème dont l'échelle venait d'Excel, ou des rangs agrégés, faisaient échouer l'export (entiers NumPy non convertis) \\
+Import CSV & Un nom de critère en double décalait les colonnes des valeurs suivantes \\
+Panneau d'information & Sur un petit écran, le panneau devait se masquer au démarrage mais restait affiché \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -903,17 +982,18 @@ donne exactement les mêmes classements pour les cinq méthodes.
 \section{Limites de la démarche}
 
 La démarche présente plusieurs limites qu'il convient d'expliciter. En
-premier lieu, les mesures de ce rapport ont été réalisées sous Linux. Le bon
-fonctionnement de l'application a été constaté à la main sur le poste
-Windows de démonstration, notamment son ouverture en plein écran, mais la
-suite complète des tests doit encore y être rejouée au moyen du script
-\texttt{verifier\_decicore.bat}.
+premier lieu, la suite complète a été exécutée sous Windows~11, sur le
+poste de démonstration, et auparavant sous Linux~; elle n'a pas été rejouée
+sous Linux depuis les derniers ajouts.
 
 En deuxième lieu, \ac{AHP} et ELECTRE~II ne disposent pas d'une référence
 indépendante automatisée équivalente à pymcdm. Leur validation repose sur un
-jeu publié pour \ac{AHP}, sur les valeurs de référence de Saaty et sur des
-calculs à la main, ce qui couvre moins de configurations que les
-comparaisons aléatoires dont bénéficient \ac{TOPSIS} et PROMETHEE~II.
+jeu publié pour \ac{AHP}, sur les valeurs de référence de Saaty, sur des
+calculs à la main et, pour ELECTRE~II, sur le cas publié par Huang et Chen,
+retrouvé exactement pour une configuration de seuils~; cela couvre moins de
+configurations que les comparaisons aléatoires dont bénéficient \ac{TOPSIS}
+et PROMETHEE~II. Enfin, le jeu~B ne compte que quatre portables, faute de prix
+publics accessibles chez les autres constructeurs à la date du relevé.
 
 En troisième lieu, lorsque les sources publient des valeurs arrondies à deux
 ou trois décimales, la comparaison tolère l'écart d'arrondi correspondant,
@@ -930,7 +1010,7 @@ sans adaptation, et rend visibles les désaccords entre méthodes au lieu de
 les masquer. La couverture des tests dépasse largement le seuil fixé, et les
 défauts découverts au cours de la validation ont tous été corrigés et
 verrouillés par des tests. La principale réserve concerne l'exécution de la
-suite complète sur le poste Windows de démonstration.
+validation d'ELECTRE~II, limitée à une configuration publiée.
 
 \cleardoublepage
 
@@ -951,9 +1031,9 @@ code testé et sur l'automatisation complète des vérifications.
 
 \paragraph{Synthèse des résultats.}
 Les deux critères de la story S4-6 sont atteints. La couverture du cœur de
-calcul s'élève à 97,4\,\%, pour un seuil de 80\,\%, et chaque module dépasse
+calcul s'élève à 97,6\,\%, pour un seuil de 80\,\%, et chaque module dépasse
 ce seuil. Les résultats ont été comparés à quatre types de références~: les
-résultats publiés de sept jeux de la littérature, tous retrouvés~; la
+résultats publiés de neuf sources de la littérature, tous retrouvés~; la
 bibliothèque indépendante pymcdm, qui donne les mêmes scores sur 72~problèmes
 à $10^{-9}$ près~; des exemples calculés à la main, dont les grandeurs
 intermédiaires sont exactes~; et des propriétés mathématiques générales,
@@ -963,18 +1043,18 @@ de la story S4-5 est également atteint, les trois jeux du travail pratique
 
 \paragraph{Apports de la validation.}
 Au-delà de la confirmation des calculs, la validation a permis de découvrir
-et de corriger douze défauts qui, sans affecter les formules, pouvaient
+et de corriger quinze défauts qui, sans affecter les formules, pouvaient
 conduire le décideur à lire un résultat qui ne correspondait plus à ses
 données. Le plus significatif d'entre eux, la perte des réglages des
 méthodes à la réouverture d'un problème, aurait pu produire des
 recommandations différentes d'une session à l'autre.
 
 \paragraph{Réserves.}
-La suite complète des tests doit encore être rejouée sur le poste Windows de
-démonstration, et son résultat devra compléter ce rapport avant la
-livraison. Par ailleurs, la validation d'\ac{AHP} et d'ELECTRE~II gagnerait à
-être renforcée par une seconde implémentation de référence, comparable à
-celle dont bénéficient \ac{TOPSIS} et PROMETHEE~II.
+La suite complète a été rejouée sur le poste Windows de démonstration~:
+454 tests réussissent et 3 sont ignorés. La validation d'\ac{AHP} et
+d'ELECTRE~II gagnerait encore à être renforcée par une seconde implémentation
+de référence, comparable à celle dont bénéficient \ac{TOPSIS} et
+PROMETHEE~II.
 
 \cleardoublepage
 
@@ -983,6 +1063,19 @@ celle dont bénéficient \ac{TOPSIS} et PROMETHEE~II.
 % ────────────────────────────────────────────────────────────
 \addcontentsline{toc}{chapter}{Bibliographie}
 \begin{thebibliography}{99}
+
+\bibitem{menon2022}
+R.~Rajesh Menon, V.~Ravi.
+\og Using AHP-TOPSIS methodologies in the selection of sustainable suppliers
+in an electronics supply chain \fg{}.
+\textit{Cleaner Materials}, 5, 100130, 2022.
+
+\bibitem{huang2005}
+Wen-Chih Huang, Chien-Hua Chen.
+\og Using the ELECTRE II method to apply and analyze the differentiation
+theory \fg{}.
+\textit{Proceedings of the Eastern Asia Society for Transportation Studies},
+vol.~5, 2005.
 
 \bibitem{hwang1981}
 Ching-Lai Hwang, Kwangsun Yoon.

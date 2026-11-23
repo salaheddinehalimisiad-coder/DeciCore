@@ -1,0 +1,110 @@
+{
+  "format": "decicore-problem",
+  "version": 1,
+  "problem": {
+    "name": "D · Capacité d'une ligne de production (incertitude)",
+    "description": "Quatre stratégies de capacité face à quatre niveaux de demande, probabilités inconnues. Gains annuels en k€ (données construites). Wald choisit la petite ligne, Maximax la grande ligne, Laplace et Savage la ligne moyenne ; Hurwicz bascule selon α.\n\nSource : données construites (jeu D du sujet).",
+    "decision_maker": "EOC Halimi Mohamed Salah Eddine",
+    "created_at": "2026-11-22",
+    "kind": "UNCERTAINTY"
+  },
+  "alternatives": [
+    {
+      "id": "S1",
+      "name": "Petite ligne",
+      "description": ""
+    },
+    {
+      "id": "S2",
+      "name": "Ligne moyenne",
+      "description": ""
+    },
+    {
+      "id": "S3",
+      "name": "Grande ligne",
+      "description": ""
+    },
+    {
+      "id": "S4",
+      "name": "Sous-traitance partielle",
+      "description": ""
+    }
+  ],
+  "criteria": [
+    {
+      "id": "E1",
+      "name": "Demande faible",
+      "direction": "MAX",
+      "weight": 0.25,
+      "unit": "k€",
+      "scale": null,
+      "preference_type": 1,
+      "q": 0.0,
+      "p": 0.0,
+      "s": 0.0
+    },
+    {
+      "id": "E2",
+      "name": "Demande moyenne",
+      "direction": "MAX",
+      "weight": 0.25,
+      "unit": "k€",
+      "scale": null,
+      "preference_type": 1,
+      "q": 0.0,
+      "p": 0.0,
+      "s": 0.0
+    },
+    {
+      "id": "E3",
+      "name": "Demande forte",
+      "direction": "MAX",
+      "weight": 0.25,
+      "unit": "k€",
+      "scale": null,
+      "preference_type": 1,
+      "q": 0.0,
+      "p": 0.0,
+      "s": 0.0
+    },
+    {
+      "id": "E4",
+      "name": "Demande très forte",
+      "direction": "MAX",
+      "weight": 0.25,
+      "unit": "k€",
+      "scale": null,
+      "preference_type": 1,
+      "q": 0.0,
+      "p": 0.0,
+      "s": 0.0
+    }
+  ],
+  "matrix": [
+    [
+      40.0,
+      45.0,
+      50.0,
+      55.0
+    ],
+    [
+      20.0,
+      65.0,
+      85.0,
+      95.0
+    ],
+    [
+      -30.0,
+      40.0,
+      100.0,
+      150.0
+    ],
+    [
+      30.0,
+      50.0,
+      70.0,
+      70.0
+    ]
+  ],
+  "settings": null
+}

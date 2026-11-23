@@ -17,14 +17,15 @@ from PySide6.QtWidgets import (
     QMessageBox,
     QPushButton,
     QSpinBox,
-    QSplitter,
     QTableWidget,
     QTableWidgetItem,
+    QTabWidget,
     QVBoxLayout,
     QWidget,
 )
 
 from mcda_app import theme
+from mcda_app.charts import RankHeatmap
 from mcda_app.controllers.project import ProjectController
 from mcda_app.views.common import (
     Page,
@@ -35,13 +36,14 @@ from mcda_app.views.common import (
     read_only_table,
     section_title,
 )
+from mcda_app.workers import run_in_background
 from mcda_core.formatting import fr_number
 from mcda_core.methods import MethodRegistry
 from mcda_core.methods.ahp import CR_LIMIT, PRIORITY_METHODS, check_pairwise, priorities
 from mcda_core.methods.electre import DEFAULTS as ELECTRE_DEFAULTS
 from mcda_core.methods.promethee import FUNCTION_NAMES
 from mcda_core.normalization import NORMALIZERS
-from mcda_core.sensitivity import SweepResult
+from mcda_core.sensitivity import CriticalWeight, RobustnessResult, SweepResult, monte_carlo
 
 
 def parse_saaty(text: str) -> float:
@@ -73,12 +75,18 @@ class WeightingPage(Page):
         apply.setObjectName("primary")
         from_weights = QPushButton("Partir des poids actuels")
         manual = QPushButton("Revenir aux poids saisis")
+        entropy = QPushButton("Poids par entropie")
+        entropy.setToolTip(
+            "Poids objectifs de Shannon : plus un critère disperse les alternatives, plus il pèse."
+        )
         self.layout_.addWidget(
             page_header(
                 "Pondération",
                 "Comparez les critères deux à deux sur l'échelle de Saaty (1 = égal, 9 = extrême, "
-                "1/3 = l'inverse). Saisissez au-dessus de la diagonale, la réciproque se remplit.",
+                "1/3 = l'inverse). Saisissez au-dessus de la diagonale, la réciproque se remplit. "
+                "Ou calculez des poids objectifs par l'entropie de la matrice de décision.",
                 manual,
+                entropy,
                 from_weights,
                 apply,
             )
@@ -98,6 +106,7 @@ class WeightingPage(Page):
         apply.clicked.connect(self._apply)
         from_weights.clicked.connect(self._from_weights)
         manual.clicked.connect(self._manual)
+        entropy.clicked.connect(self.apply_entropy)
         controller.structure_changed.connect(self.load)
         controller.params_changed.connect(self._status)
         controller.params_changed.connect(self._sync)
@@ -217,6 +226,27 @@ class WeightingPage(Page):
     def _from_weights(self) -> None:
         w = np.maximum(self.controller.problem.weights, 1e-6)
         self._fill(np.clip(w[:, None] / w[None, :], 1 / 9, 9))
+
+    def apply_entropy(self) -> None:
+        """Remplace les poids par ceux de l'entropie et affiche les étapes du calcul."""
+        try:
+            result = self.controller.apply_entropy_weights()
+        except ValueError as error:
+            QMessageBox.warning(self, "DeciCore", f"Entropie impossible : {error}")
+            return
+        rows = "".join(
+            f"<tr><td>{c.name}</td><td align='right'>{fr_number(e, 4)}</td>"
+            f"<td align='right'>{fr_number(d, 4)}</td><td align='right'><b>{fr_number(w, 4)}</b>"
+            "</td></tr>"
+            for c, e, d, w in zip(self.controller.problem.criteria, result.entropy,
+                                  result.diversity, result.weights, strict=True)
+        )  # fmt: skip
+        self.summary.setText(
+            "<b>Poids par entropie appliqués.</b> e<sub>j</sub> : entropie ; "
+            "d<sub>j</sub> = 1 − e<sub>j</sub> : diversité ; w<sub>j</sub> = d<sub>j</sub> / Σd."
+            "<table cellspacing='0' cellpadding='3'><tr><th align='left'>Critère</th>"
+            f"<th>e<sub>j</sub></th><th>d<sub>j</sub></th><th>Poids</th></tr>{rows}</table>"
+        )
 
     def _manual(self) -> None:
         self.controller.set_ahp_pairwise(None)
@@ -391,8 +421,9 @@ class ComparisonPage(Page):
         self.layout_.addWidget(
             page_header(
                 "Comparaison des méthodes",
-                "Agrégation des classements : rang moyen, puis Borda, puis Copeland pour "
-                "départager. τ de Kendall : accord entre deux méthodes (1 = identiques).",
+                "Agrégation des classements : rang moyen, puis Borda, puis Copeland (vote "
+                "majoritaire) pour départager ; « 1ers rangs » : vote du premier rang. τ de "
+                "Kendall et ρ de Spearman : accord entre deux méthodes (1 = identiques).",
             )
         )
         self.verdict = QLabel("Lancez au moins deux méthodes dans l'onglet Résultats.")
@@ -400,19 +431,21 @@ class ComparisonPage(Page):
         self.verdict.setWordWrap(True)
         self.verdict.setObjectName("verdict")
         self.layout_.addWidget(self.verdict)
-        splitter = QSplitter(Qt.Orientation.Vertical)
         self.table = read_only_table()
         self.table.verticalHeader().setVisible(False)
-        splitter.addWidget(self.table)
-        box = QWidget()
-        lay = QVBoxLayout(box)
-        lay.setContentsMargins(0, 8, 0, 0)
-        lay.addWidget(section_title("Accord entre méthodes (τ de Kendall)"))
+        self.table.setAccessibleName("Classement agrégé et rangs par méthode")
+        self.layout_.addWidget(self.table, 2)
+        self.views = QTabWidget()
+        self.heatmap = RankHeatmap()
+        self.views.addTab(self.heatmap, "Carte de chaleur des rangs")
         self.agreement = read_only_table()
-        self.agreement.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
-        lay.addWidget(self.agreement)
-        splitter.addWidget(box)
-        self.layout_.addWidget(splitter, 1)
+        self.spearman = read_only_table()
+        self.views.addTab(self.agreement, "Accord : τ de Kendall")
+        self.views.addTab(self.spearman, "Accord : ρ de Spearman")
+        for table in (self.agreement, self.spearman):
+            table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+            table.horizontalHeader().setMinimumSectionSize(90)
+        self.layout_.addWidget(self.views, 2)
         controller.results_changed.connect(lambda _r: self.refresh())
         self.refresh()
 
@@ -420,18 +453,22 @@ class ComparisonPage(Page):
         cons = self.controller.consensus
         self.table.clear()
         self.agreement.clear()
+        self.spearman.clear()
         if cons is None:
             self.table.setRowCount(0)
             self.agreement.setRowCount(0)
+            self.spearman.setRowCount(0)
+            self.heatmap.show_ranks([], [], None)
             self.verdict.setText("Lancez au moins deux méthodes dans l'onglet Résultats.")
             return
         names = {a.id: a.name for a in self.controller.problem.alternatives}
-        headers = ["Rang", "Alternative", *cons.methods, "Rang moyen", "Borda", "Copeland"]
+        headers = ["Rang", "Alternative", *cons.methods, "Rang moyen", "Borda", "Copeland",
+                   "1ers rangs"]  # fmt: skip
         self.table.setColumnCount(len(headers))
         self.table.setHorizontalHeaderLabels(headers)
         header = self.table.horizontalHeader()
         header.setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
-        header.setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
+        header.setStretchLastSection(True)
         self.table.setRowCount(len(cons.alternative_ids))
         right = Qt.AlignmentFlag.AlignRight
         for row, alt in enumerate(cons.order):
@@ -449,20 +486,29 @@ class ComparisonPage(Page):
             self.table.setItem(row, base, cell(fr_number(cons.mean_rank[a], 2), right))
             self.table.setItem(row, base + 1, cell(fr_number(cons.borda[a]), right))
             self.table.setItem(row, base + 2, cell(fr_number(cons.copeland[a]), right))
+            self.table.setItem(row, base + 3, cell(fr_number(cons.first_votes[a]), right))
 
-        k = len(cons.methods)
-        self.agreement.setRowCount(k)
-        self.agreement.setColumnCount(k)
-        self.agreement.setHorizontalHeaderLabels(list(cons.methods))
-        self.agreement.setVerticalHeaderLabels(list(cons.methods))
+        rows = [cons.alternative_ids.index(a) for a in cons.order]
+        self.heatmap.show_ranks([names[a] for a in cons.order], list(cons.methods),
+                                cons.ranks[rows])  # fmt: skip
+        for table, values in ((self.agreement, cons.agreement), (self.spearman, cons.spearman)):
+            self._fill_agreement(table, list(cons.methods), values)
+        self.verdict.setText(self._verdict(names))
+
+    @staticmethod
+    def _fill_agreement(table: QTableWidget, methods: list[str], values: np.ndarray) -> None:
+        k = len(methods)
+        table.setRowCount(k)
+        table.setColumnCount(k)
+        table.setHorizontalHeaderLabels(methods)
+        table.setVerticalHeaderLabels(methods)
         for i in range(k):
             for j in range(k):
-                tau = float(cons.agreement[i, j])
-                item = cell(fr_number(tau, 2))
-                shade = int(255 - max(tau, 0) * 120)
-                item.setBackground(QColor(shade, shade, 255) if tau >= 0 else QColor("#fbe3d6"))
-                self.agreement.setItem(i, j, item)
-        self.verdict.setText(self._verdict(names))
+                value = float(values[i, j])
+                item = cell(fr_number(value, 2))
+                shade = int(255 - max(value, 0) * 120)
+                item.setBackground(QColor(shade, shade, 255) if value >= 0 else QColor("#fbe3d6"))
+                table.setItem(i, j, item)
 
     def _verdict(self, names: dict[str, str]) -> str:
         cons = self.controller.consensus
@@ -480,7 +526,8 @@ class ComparisonPage(Page):
             agree = sum(1 for v in firsts.values() if winners[0] in v)
             head = (
                 f"Recommandation : <b>{winners[0]}</b> (premier selon l'agrégation, en tête pour "
-                f"{agree} méthode(s) sur {len(cons.methods)})."
+                f"{agree} méthode(s) sur {len(cons.methods)} : niveau de consensus "
+                f"{fr_number(cons.consensus_level * 100, 0)} %)."
             )
         else:
             head = f"Ex aequo après agrégation : <b>{' et '.join(winners)}</b>."
@@ -509,7 +556,8 @@ class RankChart(QWidget):
         s = self.sweep
         if s is None:
             painter.setPen(QColor(theme.MUTED))
-            painter.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter, "Choisissez un critère.")
+            message = "Choisissez une méthode et un critère, puis « Balayer le poids »."
+            painter.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter, message)
             return
         m = int(s.ranks.shape[1])
         left, top, right, bottom = 44.0, 14.0, 170.0, 40.0
@@ -565,13 +613,19 @@ class SensitivityPage(Page):
         controls = QGridLayout()
         self.method = QComboBox()
         self.criterion = QComboBox()
+        self.span = QComboBox()
+        self.span.addItem("Toute la plage (0 à 1)", None)
+        for pct in (10, 20, 30, 40, 50):
+            self.span.addItem(f"± {pct} % du poids actuel", pct / 100)
         sweep = QPushButton("Balayer le poids")
         sweep.setObjectName("primary")
         controls.addWidget(QLabel("Méthode"), 0, 0)
         controls.addWidget(self.method, 0, 1)
         controls.addWidget(QLabel("Critère"), 0, 2)
         controls.addWidget(self.criterion, 0, 3)
-        controls.addWidget(sweep, 0, 4)
+        controls.addWidget(QLabel("Variation"), 0, 4)
+        controls.addWidget(self.span, 0, 5)
+        controls.addWidget(sweep, 0, 6)
         controls.setColumnStretch(1, 1)
         controls.setColumnStretch(3, 1)
         self.layout_.addLayout(controls)
@@ -580,7 +634,16 @@ class SensitivityPage(Page):
         self.sweep_text = QLabel()
         self.sweep_text.setTextFormat(Qt.TextFormat.RichText)
         self.layout_.addWidget(self.sweep_text)
+        self._build_robustness()
 
+        sweep.clicked.connect(self._sweep)
+        self.run_button.clicked.connect(self._monte_carlo)
+        controller.structure_changed.connect(self.load)
+        controller.problem_changed.connect(self._clear)
+        self.load()
+
+    def _build_robustness(self) -> None:
+        """Bloc Monte-Carlo : nombre de tirages, loi des poids, synthèse et acceptabilités."""
         self.layout_.addWidget(section_title("Robustesse : tirages aléatoires de poids"))
         mc = QHBoxLayout()
         self.samples = QSpinBox()
@@ -591,20 +654,18 @@ class SensitivityPage(Page):
         self.mode.addItem("Autour des poids saisis (Dirichlet, c = 50)", 50.0)
         self.mode.addItem("Plus dispersés (Dirichlet, c = 10)", 10.0)
         self.mode.addItem("Uniformes sur tous les poids possibles", None)
-        run = QPushButton("Lancer les tirages")
+        self.run_button = QPushButton("Lancer les tirages")
         mc.addWidget(QLabel("Tirages"))
         mc.addWidget(self.samples)
         mc.addWidget(self.mode, 1)
-        mc.addWidget(run)
+        mc.addWidget(self.run_button)
         self.layout_.addLayout(mc)
+        self.robustness_text = QLabel()
+        self.robustness_text.setTextFormat(Qt.TextFormat.RichText)
+        self.robustness_text.setWordWrap(True)
+        self.layout_.addWidget(self.robustness_text)
         self.acceptability = read_only_table()
         self.layout_.addWidget(self.acceptability, 2)
-
-        sweep.clicked.connect(self._sweep)
-        run.clicked.connect(self._monte_carlo)
-        controller.structure_changed.connect(self.load)
-        controller.problem_changed.connect(self._clear)
-        self.load()
 
     def load(self) -> None:
         current = self.method.currentText()
@@ -619,6 +680,7 @@ class SensitivityPage(Page):
     def _clear(self) -> None:
         self.chart.show_sweep(None, [], "")
         self.sweep_text.setText("")
+        self.robustness_text.setText("")
         self.acceptability.setRowCount(0)
         self.acceptability.setColumnCount(0)
 
@@ -634,7 +696,7 @@ class SensitivityPage(Page):
             return
         self._busy(True)
         try:
-            result = self.controller.sweep(self.method.currentText(), j)
+            result = self.controller.sweep(self.method.currentText(), j, self.span.currentData())
         except ValueError as error:
             QMessageBox.warning(self, "DeciCore", str(error))
             return
@@ -659,17 +721,58 @@ class SensitivityPage(Page):
         )
 
     def _monte_carlo(self) -> None:
-        self._busy(True)
+        """Tirages dans un thread de travail : l'interface reste utilisable (ENF-06)."""
+        name = self.method.currentText()
         try:
-            result = self.controller.robustness(
-                self.method.currentText(), self.samples.value(), self.mode.currentData()
-            )
+            method, data = self.controller.prepare(name)
+            critical = self.controller.critical_weights(name)
         except ValueError as error:
             QMessageBox.warning(self, "DeciCore", str(error))
             return
-        finally:
+        samples, concentration = self.samples.value(), self.mode.currentData()
+        self.run_button.setEnabled(False)
+        self.robustness_text.setText(f"Calcul de {samples} tirages en cours…")
+        self._busy(True)
+
+        def done(result: RobustnessResult) -> None:
             self._busy(False)
+            self.run_button.setEnabled(True)
+            self._show_robustness(result, critical)
+
+        def failed(error: Exception) -> None:
+            self._busy(False)
+            self.run_button.setEnabled(True)
+            self.robustness_text.setText("")
+            QMessageBox.warning(self, "DeciCore", str(error))
+
+        run_in_background(
+            lambda: monte_carlo(method, data, samples=samples, concentration=concentration),
+            done,
+            failed,
+        )
+
+    def _show_robustness(self, result: RobustnessResult, critical: list[CriticalWeight]) -> None:
         p = self.controller.problem
+        if len(p.alternatives) != len(result.alternative_ids):
+            return  # le problème a changé pendant le calcul
+        names = {a.id: a.name for a in p.alternatives}
+        parts = []
+        if result.reference_winner is not None and result.stability_index is not None:
+            parts.append(
+                f"Indice de stabilité : <b>{names.get(result.reference_winner, '?')}</b> reste "
+                f"premier dans <b>{fr_number(result.stability_index * 100, 1)} %</b> des "
+                f"{result.samples} tirages."
+            )
+        fragile = next((c for c in critical if c.critical is not None), None)
+        if fragile is not None:
+            parts.append(
+                f"Poids critique : « {p.criteria[fragile.criterion_index].name} » à "
+                f"<b>{fr_number(fragile.critical, 3)}</b> (actuel "
+                f"{fr_number(fragile.current, 3)}) fait changer le premier rang."
+            )
+        elif critical:
+            parts.append("Aucun poids d'un seul critère ne fait changer le premier rang.")
+        self.robustness_text.setText("<br>".join(parts))
         m = len(p.alternatives)
         headers = [f"Rang {r}" for r in range(1, m + 1)] + ["Rang moyen"]
         self.acceptability.setRowCount(m)

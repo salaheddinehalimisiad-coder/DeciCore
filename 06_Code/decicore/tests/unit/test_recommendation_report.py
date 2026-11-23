@@ -49,8 +49,8 @@ def test_tie_gives_no_winner():
     p = project_example()
     ids = tuple(p.alternative_ids)
     tie = [
-        MethodResult("X", ids, np.zeros(4), (1, 2, 3, 4)),
-        MethodResult("Y", ids, np.zeros(4), (2, 1, 3, 4)),
+        MethodResult("X", ids, np.zeros(5), (1, 2, 3, 4, 5)),
+        MethodResult("Y", ids, np.zeros(5), (2, 1, 3, 4, 5)),
     ]
     rec = recommend(p, consensus(tie))
     assert rec.winner is None

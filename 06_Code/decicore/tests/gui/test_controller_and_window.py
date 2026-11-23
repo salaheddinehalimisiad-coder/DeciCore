@@ -52,11 +52,11 @@ def test_save_and_reopen(controller):
 
 def test_main_window_builds_and_tracks_status(controller):
     window = MainWindow(controller)
-    assert window.tabs.count() == 12
+    assert window.tabs.count() == 13  # Accueil + 12 écrans
     assert "1 erreur" in window.counts.text()
     controller.set_value("D", "C3", 13)
     assert "0 erreur" in window.counts.text()
-    window.tabs.setCurrentIndex(6)
+    window.tabs.setCurrentIndex(7)
     assert window.explorer.currentItem().text(0) == "Résultats"
     window.controller.dirty = False
     window.close()

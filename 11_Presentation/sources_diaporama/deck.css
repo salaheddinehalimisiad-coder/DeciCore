@@ -1,0 +1,182 @@
+:root {
+  --fond: #ffffff;
+  --fond-doux: #f5f7fc;
+  --encre: #000000;
+  --encre-douce: #3b4677;
+  --marine: #212d74;
+  --indigo: #3949ab;
+  --pervenche: #7890cd;
+  --bleu-pale: #d9e3f3;
+  --bleu-carte: #bdd7ee;
+  --bleu-trait-carte: #2f5597;
+  --bleu-trait-onglet: #2f528f;
+  --bleu-filet: #4472c4;
+  --bleu-vif: #0070c0;
+  --bleu-nuit: #002060;
+  --rouge: #ff0000;
+  --vert: #00b050;
+  --surlignage-ligne: #fff2cc;
+}
+
+section {
+  background: var(--fond);
+  color: var(--encre);
+  font-family: "Fira Sans", Candara, "Segoe UI", sans-serif;
+  font-size: 36px;
+  line-height: 1.3;
+  padding: 230px 128px 120px 128px;
+}
+
+/* ---------- En-tête de contenu ---------- */
+.hd-num { position: absolute; left: 0; top: 40px; width: 105px; margin: 0; font-size: 88px; line-height: 1; text-align: center; color: var(--marine); font-weight: 700; }
+.hd-bar { position: absolute; left: 105px; top: 21px; width: 35px; height: 164px; background: var(--marine); }
+.hd-title { position: absolute; left: 160px; top: 27px; width: 1600px; margin: 0; font-size: 80px; line-height: 1.1; font-weight: 400; }
+.hd-sub { position: absolute; left: 164px; top: 122px; width: 1500px; margin: 0; font-size: 44px; line-height: 1.15; font-weight: 400; color: var(--bleu-vif); }
+
+/* ---------- Pied de page ---------- */
+.foot { position: absolute; left: 128px; bottom: 22px; width: 1400px; margin: 0; font-size: 24px; color: var(--encre-douce); }
+.pg-tab { position: absolute; right: 0; bottom: 0; width: 96px; height: 68px; }
+.pg-num { position: absolute; right: 0; bottom: 14px; width: 96px; margin: 0; font-size: 32px; line-height: 1; text-align: center; padding-left: 10px; }
+
+/* ---------- Texte ---------- */
+.body { font-size: 36px; margin: 0 0 20px 0; }
+.dense { font-size: 30px; margin: 0; }
+.note { font-size: 26px; margin: 0; color: var(--encre-douce); }
+.rouge { color: var(--rouge); font-weight: 700; }
+.vert { color: var(--vert); font-weight: 700; }
+.bleu { color: var(--bleu-vif); font-weight: 700; }
+.marine { color: var(--marine); font-weight: 700; }
+
+.row { display: flex; flex-direction: row; gap: 48px; align-items: stretch; }
+.col { display: flex; flex-direction: column; flex: 1; gap: 24px; }
+
+/* ---------- Carte d'information ---------- */
+.carte { background: var(--bleu-carte); border: 2px solid var(--bleu-trait-carte); border-radius: 42px; padding: 24px 36px; display: flex; flex-direction: column; justify-content: center; flex: 1; }
+.carte h3 { font-size: 36px; font-weight: 700; margin: 0 0 8px 0; color: var(--bleu-nuit); }
+.carte p { font-size: 30px; margin: 0; }
+.carte .gros { font-size: 80px; font-weight: 700; line-height: 1; color: var(--marine); margin: 0 0 10px 0; }
+
+/* ---------- Indicateurs ---------- */
+.kpis { display: flex; flex-direction: row; gap: 28px; }
+.kpi { flex: 1; background: var(--fond-doux); border-top: 10px solid var(--marine); border-radius: 0 0 24px 24px; padding: 22px 28px; display: flex; flex-direction: column; }
+.kpi .v { margin: 0; font-size: 76px; font-weight: 700; line-height: 1; color: var(--marine); }
+.kpi .l { margin: 10px 0 0 0; font-size: 28px; line-height: 1.25; }
+.kpi.k2 { border-top-color: var(--indigo); }
+.kpi.k2 .v { color: var(--indigo); }
+.kpi.k3 { border-top-color: var(--bleu-vif); }
+.kpi.k3 .v { color: var(--bleu-vif); }
+.kpi.k4 { border-top-color: var(--vert); }
+.kpi.k4 .v { color: #007a38; }
+
+/* ---------- Panneaux à bandeau ---------- */
+.panneau { display: flex; flex-direction: column; flex: 1; border: 2px solid var(--bleu-trait-carte); border-radius: 28px; overflow: hidden; background: var(--fond); box-shadow: 0 14px 36px rgba(33,45,116,0.14); }
+.panneau .tete { background: var(--marine); padding: 24px 32px; }
+.panneau .tete h3 { margin: 0; font-size: 44px; color: #ffffff; font-weight: 700; }
+.panneau .tete p { margin: 6px 0 0 0; font-size: 26px; color: #dfe7f6; }
+.panneau.p2 .tete { background: var(--indigo); }
+.panneau.p3 .tete { background: var(--bleu-vif); }
+.panneau .corps { padding: 28px 32px; display: flex; flex-direction: column; gap: 22px; flex: 1; }
+.chips { display: flex; flex-direction: row; flex-wrap: wrap; gap: 14px; }
+.chip { margin: 0; padding: 10px 24px; border-radius: 30px; background: var(--bleu-pale); font-size: 32px; font-weight: 700; color: var(--bleu-nuit); }
+.panneau .q { margin: 0; font-size: 30px; line-height: 1.35; color: var(--encre-douce); }
+.panneau .sortie { margin: auto 0 0 0; padding-top: 18px; border-top: 2px solid var(--bleu-pale); font-size: 28px; color: var(--marine); }
+
+/* ---------- Tableaux ---------- */
+table { border-collapse: collapse; width: 100%; }
+th { background: var(--bleu-nuit); color: #ffffff; font-size: 30px; font-weight: 700; padding: 14px 18px; text-align: center; border: 3px solid #ffffff; }
+td { font-size: 30px; padding: 12px 18px; border: 3px solid #ffffff; }
+.hm td { text-align: center; font-size: 34px; font-weight: 700; padding: 14px 10px; }
+.hm td.alt { text-align: left; background: var(--fond-doux); font-weight: 700; color: var(--marine); }
+.hm td.moy { background: var(--surlignage-ligne); }
+.hm .r1 { background: #212d74; color: #ffffff; }
+.hm .r2 { background: #3949ab; color: #ffffff; }
+.hm .r3 { background: #7890cd; color: #ffffff; }
+.hm .r4 { background: #d9e3f3; color: #000000; }
+.hm .r5 { background: #eef2f9; color: #000000; }
+
+/* ---------- Captures ---------- */
+.fenetre { border: 2px solid var(--bleu-trait-onglet); border-radius: 16px; overflow: hidden; background: #ffffff; box-shadow: 0 22px 50px rgba(33,45,116,0.22); display: flex; flex-direction: column; }
+.fenetre .barre { height: 30px; background: var(--bleu-pale); display: flex; flex-direction: row; gap: 10px; align-items: center; padding-left: 16px; }
+.fenetre .pt { width: 14px; height: 14px; border-radius: 7px; background: var(--pervenche); }
+.fenetre img { object-fit: contain; display: block; }
+.badge { position: absolute; width: 64px; height: 64px; border-radius: 32px; margin: 0; background: var(--rouge); color: #ffffff; border: 4px solid #ffffff; font-size: 34px; font-weight: 700; line-height: 64px; text-align: center; box-shadow: 0 6px 16px rgba(0,0,0,0.3); }
+.legende { display: flex; flex-direction: row; gap: 20px; align-items: flex-start; }
+.legende .n { margin: 0; width: 56px; height: 56px; border-radius: 28px; background: var(--rouge); color: #ffffff; font-size: 30px; font-weight: 700; line-height: 56px; text-align: center; flex-shrink: 0; }
+.legende .t { margin: 0; font-size: 30px; line-height: 1.25; }
+
+/* ---------- Slide de section ---------- */
+.sep { padding: 0; }
+.sep-big { position: absolute; right: 80px; top: 40px; width: 900px; margin: 0; text-align: right; font-size: 380px; font-weight: 700; line-height: 1; color: var(--fond-doux); }
+.sep-motif { position: absolute; left: 0; top: 0; width: 594px; height: 396px; }
+.sep-num { position: absolute; left: 0; top: 36px; width: 198px; margin: 0; font-size: 120px; line-height: 1; text-align: center; color: #ffffff; }
+.sep-title { position: absolute; left: 243px; top: 414px; width: 1432px; height: 250px; margin: 0; display: flex; align-items: flex-end; justify-content: center; text-align: center; font-size: 110px; line-height: 1.05; font-weight: 400; padding-bottom: 24px; }
+.sep-bar { position: absolute; left: 243px; top: 664px; width: 1432px; height: 57px; background: var(--marine); }
+.sep-desc { position: absolute; left: 243px; top: 760px; width: 1432px; margin: 0; text-align: center; font-size: 40px; color: var(--encre-douce); }
+.sep-prog { position: absolute; left: 0; top: 930px; width: 1920px; display: flex; flex-direction: row; gap: 18px; justify-content: center; }
+.sep-prog .d { width: 90px; height: 12px; border-radius: 6px; background: var(--bleu-pale); }
+.sep-prog .d.on { background: var(--marine); }
+.sep-prog .d.fait { background: var(--pervenche); }
+
+/* ---------- Page de garde ---------- */
+.garde { padding: 0; }
+.g-emp { position: absolute; left: 20px; top: 20px; width: 175px; height: 222px; object-fit: contain; }
+.g-mdn { position: absolute; right: 20px; top: 20px; width: 225px; height: 234px; object-fit: contain; }
+.g-entete { position: absolute; left: 260px; top: 40px; width: 1400px; margin: 0; text-align: center; font-size: 60px; line-height: 1.12; }
+.g-info { position: absolute; left: 260px; width: 1400px; margin: 0; text-align: center; font-size: 34px; }
+.g-filet { position: absolute; left: 252px; width: 1418px; height: 3px; background: var(--bleu-filet); }
+.g-bloc { position: absolute; left: 252px; top: 500px; width: 1418px; height: 210px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.g-titre { margin: 0; font-size: 120px; line-height: 1; font-weight: 700; color: var(--marine); letter-spacing: 2px; }
+.g-sous { margin: 14px 0 0 0; font-size: 42px; line-height: 1.2; text-align: center; }
+.g-lab { position: absolute; top: 770px; margin: 0; font-size: 34px; line-height: 1.4; }
+.g-bande { position: absolute; left: 0; top: 1000px; width: 1920px; height: 80px; background: var(--marine); }
+.g-annee { position: absolute; left: 0; top: 1015px; width: 1920px; margin: 0; text-align: center; font-size: 40px; font-weight: 700; color: #ffffff; }
+
+/* ---------- Problématique ---------- */
+.tension { display: flex; flex-direction: row; gap: 26px; align-items: center; background: var(--fond-doux); border-left: 10px solid var(--marine); border-radius: 0 24px 24px 0; padding: 22px 28px; }
+.tension .ic { margin: 0; width: 88px; height: 88px; border-radius: 44px; background: var(--marine); color: #ffffff; font-size: 44px; font-weight: 700; line-height: 88px; text-align: center; flex-shrink: 0; }
+.tension h3 { margin: 0; font-size: 38px; color: var(--marine); }
+.tension p { margin: 4px 0 0 0; font-size: 28px; }
+.question { background: var(--bleu-carte); border: 2px solid var(--bleu-trait-carte); border-radius: 42px; padding: 48px 56px; display: flex; flex-direction: column; justify-content: center; }
+.question .k { margin: 0 0 18px 0; font-size: 30px; font-weight: 700; color: var(--bleu-nuit); letter-spacing: 3px; }
+.question .t { margin: 0; font-size: 50px; line-height: 1.25; font-weight: 700; }
+
+/* ---------- Plan en frise ---------- */
+.frise { display: flex; flex-direction: row; justify-content: space-between; margin-top: 170px; }
+.etape { display: flex; flex-direction: column; align-items: center; width: 310px; }
+.etape .rond { width: 160px; height: 160px; border-radius: 80px; border: 6px solid var(--bleu-vif); display: flex; align-items: center; justify-content: center; background: var(--fond); box-shadow: 0 10px 24px rgba(0,112,192,0.18); }
+.etape .n { font-size: 64px; font-weight: 700; color: var(--bleu-vif); margin: 0; }
+.etape .lib { font-size: 34px; font-weight: 700; text-align: center; margin: 28px 0 0 0; }
+.etape .desc { font-size: 26px; text-align: center; margin: 10px 0 0 0; color: var(--encre-douce); }
+.frise-ligne { position: absolute; left: 280px; top: 477px; width: 1360px; height: 6px; background: var(--bleu-pale); }
+
+/* ---------- Conclusion ---------- */
+.acquis { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 28px; flex: 1.3; }
+.acq { background: var(--fond-doux); border-left: 10px solid var(--vert); border-radius: 0 24px 24px 0; padding: 28px 32px; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+.acq .c { margin: 0; font-size: 60px; line-height: 1; color: var(--vert); font-weight: 700; }
+.acq h3 { margin: 0; font-size: 38px; color: var(--marine); }
+.acq p { margin: 0; font-size: 30px; line-height: 1.3; }
+
+/* ---------- Merci ---------- */
+.merci-t { position: absolute; left: 243px; top: 330px; width: 1432px; margin: 0; text-align: center; font-size: 120px; font-weight: 400; }
+.merci-bar { position: absolute; left: 243px; top: 510px; width: 1432px; height: 57px; background: var(--marine); }
+.merci-q { position: absolute; left: 243px; top: 610px; width: 1432px; margin: 0; text-align: center; font-size: 48px; color: var(--bleu-vif); font-weight: 700; }
+.robot { position: absolute; right: 120px; bottom: 80px; width: 260px; height: 260px; object-fit: contain; }
+
+/* ---------- Mouvement ---------- */
+@keyframes monte { from { opacity: 0; transform: translateY(28px); } }
+@keyframes glisse { from { opacity: 0; transform: translateX(-60px); } }
+@keyframes zoom { from { opacity: 0; transform: scale(0.85); } }
+@keyframes apparait { from { opacity: 0; } }
+.a1 { animation: monte 0.5s ease-out 0.1s both; }
+.a2 { animation: monte 0.5s ease-out 0.25s both; }
+.a3 { animation: monte 0.5s ease-out 0.4s both; }
+.a4 { animation: monte 0.5s ease-out 0.55s both; }
+.a5 { animation: monte 0.5s ease-out 0.7s both; }
+.a6 { animation: monte 0.5s ease-out 0.85s both; }
+.z1 { animation: zoom 0.4s ease-out 0.7s both; }
+.z2 { animation: zoom 0.4s ease-out 0.85s both; }
+.z3 { animation: zoom 0.4s ease-out 1s both; }
+.z4 { animation: zoom 0.4s ease-out 1.15s both; }
+.sep-bar, .merci-bar { animation: glisse 0.6s ease-out both; }
+.sep-big { animation: apparait 0.8s ease-out 0.2s both; }
+.sep-desc { animation: monte 0.5s ease-out 0.5s both; }

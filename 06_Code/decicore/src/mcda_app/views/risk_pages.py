@@ -395,11 +395,13 @@ class ReportPage(Page):
         generate.setObjectName("primary")
         pdf = QPushButton("Exporter en PDF…")
         excel = QPushButton("Exporter en Excel…")
+        json_button = QPushButton("Exporter en JSON…")
         self.layout_.addWidget(
             page_header(
                 "Rapport",
                 "Aperçu du rapport d'aide à la décision : recommandation, réserves, données, "
                 "résultats, agrégation, incertitude et arbre (selon ce qui a été calculé).",
+                json_button,
                 excel,
                 pdf,
                 generate,
@@ -414,6 +416,7 @@ class ReportPage(Page):
         generate.clicked.connect(self.generate)
         pdf.clicked.connect(self.save_pdf)
         excel.clicked.connect(self.save_excel)
+        json_button.clicked.connect(self.save_json)
         self.letterhead.toggled.connect(lambda _on: self._data and self.generate())
         controller.problem_changed.connect(self._invalidate)
         controller.results_changed.connect(lambda _r: self._invalidate())
@@ -465,4 +468,19 @@ class ReportPage(Page):
         assert self._data is not None
         target = export_workbook(path, self._data)
         self.controller.saved.emit(f"Classeur Excel enregistré : {target.name}")
+        return target
+
+    def save_json(self, path: str = "") -> Path | None:
+        """Résultats traçables (méthodes, paramètres, poids, date, agrégation) en JSON."""
+        if not path:
+            path, _ = QFileDialog.getSaveFileName(self, "Exporter en JSON", self._name("json"),
+                                                  "JSON (*.json)")  # fmt: skip
+        if not path:
+            return None
+        try:
+            target = self.controller.export_results_json(path)
+        except ValueError as error:
+            QMessageBox.warning(self, "DeciCore", str(error))
+            return None
+        self.controller.saved.emit(f"Résultats JSON enregistrés : {target.name}")
         return target

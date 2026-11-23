@@ -28,6 +28,17 @@ PATHS = {
     "info": '<circle cx="12" cy="12" r="8"/><path d="M12 11v5M12 8h.01"/>',
     "db": '<ellipse cx="12" cy="6" rx="7" ry="2.5"/>'
     '<path d="M5 6v12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5"/>',
+    "circle": '<circle cx="12" cy="12" r="7"/>',
+    "ok": '<circle cx="12" cy="12" r="8"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>',
+    "home": '<path d="M4 11l8-6 8 6v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/>',
+    "upload": '<path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 15v4h14v-4"/>',
+    "download": '<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 15v4h14v-4"/>',
+    "history": '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
+    "panel": '<rect x="4" y="5" width="16" height="14" rx="1"/><path d="M15 5v14"/>',
+    "chart": '<path d="M5 19V5M5 19h14M9 16v-5M13 16V8M17 16v-3"/>',
+    "scale": '<path d="M12 4v16M6 20h12M5 8h14M5 8l-2.5 6h5zM19 8l-2.5 6h5z"/>',
+    "tree": '<circle cx="6" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="18" cy="18" r="2"/>'
+    '<path d="M8 6h8M6 8v4a6 6 0 0 0 6 6h4"/>',
     "sample": '<path d="M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/>',
 }
 

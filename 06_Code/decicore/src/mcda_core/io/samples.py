@@ -106,7 +106,7 @@ def project_example() -> Problem:
     problem = Problem(
         name="Choix d'un projet d'investissement",
         description=(
-            "Sélectionner un projet parmi quatre propositions selon le coût, la rentabilité, "
+            "Sélectionner un projet parmi cinq propositions selon le coût, la rentabilité, "
             "le risque, le délai de réalisation et le nombre d'emplois créés. Données fictives."
         ),
         decision_maker="EOC Halimi Mohamed Salah Eddine",
@@ -116,6 +116,7 @@ def project_example() -> Problem:
         "PR2": ("Centrale solaire", "Photovoltaïque 5 MW"),
         "PR3": ("Plateforme logistique", "Entrepôt régional"),
         "PR4": ("Atelier numérique", "Maintenance de matériel informatique"),
+        "PR5": ("Ferme aquacole", "Élevage en bassins à terre"),
     }
     for code, (name, text) in names.items():
         problem.add_alternative(Alternative(code, name, text))
@@ -131,6 +132,7 @@ def project_example() -> Problem:
         "PR2": [450, 11, "Faible", 24, 20],
         "PR3": [300, 16, "Élevé", 15, 80],
         "PR4": [60, 9, "Faible", 8, 15],
+        "PR5": [200, 13, "Élevé", 20, 55],
     }
     _fill(problem, criteria, rows)
     return problem

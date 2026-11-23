@@ -1,10 +1,15 @@
 """Analyse de sensibilité et de robustesse vis-à-vis des poids (S3-3, S3-4).
 
-- ``weight_sweep`` : on fait varier le poids d'un critère de 0 à 1, les autres poids gardant
-  leurs proportions, et on suit le rang de chaque alternative. L'intervalle de stabilité est la
+- ``weight_sweep`` : on fait varier le poids d'un critère de 0 à 1 (ou de ±10 % à ±50 % autour de
+  sa valeur, paramètre ``span``), les autres poids gardant leurs proportions (redistribution
+  proportionnelle), et on suit le rang de chaque alternative. L'intervalle de stabilité est la
   plage de poids, contenant la valeur actuelle, sur laquelle le gagnant actuel reste premier.
 - ``monte_carlo`` : tirages aléatoires de poids (loi de Dirichlet), centrés sur les poids actuels
-  ou uniformes sur le simplexe ; on mesure l'acceptabilité de chaque rang (idée de SMAA).
+  ou uniformes sur le simplexe ; on mesure l'acceptabilité de chaque rang (idée de SMAA), la
+  fréquence de victoire de chaque alternative et l'indice de stabilité (part des tirages où le
+  gagnant obtenu avec les poids saisis reste premier).
+- ``critical_weights`` : pour chaque critère, le poids le plus proche de la valeur actuelle qui
+  fait perdre la première place au gagnant (poids critique).
 """
 
 from __future__ import annotations
@@ -59,14 +64,36 @@ class SweepResult:
     stability: tuple[float, float]  # plage [bas, haut] où le gagnant reste premier
 
 
+def sweep_values(current: float, points: int, span: float | None = None) -> FloatArray:
+    """Poids testés : [0, 1] entier, ou [w(1 − span), w(1 + span)] borné à [0, 1]."""
+    if span is None:
+        low, high = 0.0, 1.0
+    else:
+        if not 0.0 < span <= 1.0:
+            raise ValueError("La variation relative doit être comprise entre 0 et 100 %")
+        low, high = max(0.0, current * (1 - span)), min(1.0, current * (1 + span))
+        if high - low < 1e-12:  # poids nul : on explore quand même un petit voisinage
+            low, high = max(0.0, current - span / 10), min(1.0, current + span / 10)
+    return np.unique(np.append(np.linspace(low, high, points), current))
+
+
 def weight_sweep(
-    method: MCDAMethod, data: DecisionInputs, criterion_index: int, *, points: int = 41
+    method: MCDAMethod,
+    data: DecisionInputs,
+    criterion_index: int,
+    *,
+    points: int = 41,
+    span: float | None = None,
 ) -> SweepResult:
+    """Rangs des alternatives quand le poids du critère varie (EF-19).
+
+    ``span`` = 0,1 à 0,5 limite l'exploration à ±10 % … ±50 % du poids actuel ; None explore
+    tout l'intervalle [0, 1]."""
     if points < 2:
         raise ValueError("Il faut au moins 2 points")
     weights, alternative_ids = data.weights, list(data.alternative_ids)
     current = float(weights[criterion_index])
-    values = np.unique(np.append(np.linspace(0.0, 1.0, points), current))
+    values = sweep_values(current, points, span)
     ranks = np.array(
         [data.solve(method, reweight(weights, criterion_index, v)).ranks for v in values],
         dtype=float,
@@ -90,10 +117,19 @@ class RobustnessResult:
     samples: int
     acceptability: FloatArray  # m × m : part des tirages où l'alternative a le rang r (colonne)
     mean_rank: FloatArray
+    reference_winner: str | None = None  # premier avec les poids saisis
 
     @property
     def first_rank_share(self) -> FloatArray:
+        """Fréquence de victoire de chaque alternative."""
         return np.asarray(self.acceptability[:, 0])
+
+    @property
+    def stability_index(self) -> float | None:
+        """Part des tirages où le gagnant des poids saisis reste premier (1 = très stable)."""
+        if self.reference_winner is None:
+            return None
+        return float(self.first_rank_share[self.alternative_ids.index(self.reference_winner)])
 
 
 def sample_weights(
@@ -126,8 +162,43 @@ def monte_carlo(
     counts = np.zeros((m, m))
     total = np.zeros(m)
     for w in sample_weights(data.weights, samples, concentration, rng):
-        ranks = data.solve(method, w / w.sum()).ranks
-        for a, r in enumerate(ranks):
-            counts[a, r - 1] += 1
-            total[a] += r
-    return RobustnessResult(tuple(data.alternative_ids), samples, counts / samples, total / samples)
+        ranks = np.asarray(data.solve(method, w / w.sum()).ranks)
+        counts[np.arange(m), ranks - 1] += 1
+        total += ranks
+    reference = data.solve(method)
+    leaders = [a for a, r in zip(reference.alternative_ids, reference.ranks, strict=True) if r == 1]
+    return RobustnessResult(
+        tuple(data.alternative_ids),
+        samples,
+        counts / samples,
+        total / samples,
+        leaders[0] if len(leaders) == 1 else None,
+    )
+
+
+@dataclass(frozen=True)
+class CriticalWeight:
+    """Poids d'un critère à partir duquel le gagnant actuel perd la première place."""
+
+    criterion_index: int
+    current: float
+    critical: float | None  # None : le gagnant reste premier sur tout [0, 1]
+
+    @property
+    def margin(self) -> float | None:
+        """Écart absolu entre le poids actuel et le poids critique."""
+        return None if self.critical is None else abs(self.critical - self.current)
+
+
+def critical_weights(
+    method: MCDAMethod, data: DecisionInputs, *, points: int = 101
+) -> list[CriticalWeight]:
+    """Poids critique de chaque critère (EF-20), du plus fragile au plus sûr."""
+    out = []
+    for j in range(len(data.weights)):
+        sweep = weight_sweep(method, data, j, points=points)
+        low, high = sweep.stability
+        edges = [e for e in (low, high) if 0.0 < e < 1.0 and e != sweep.current_weight]
+        critical = min(edges, key=lambda e: abs(e - sweep.current_weight)) if edges else None
+        out.append(CriticalWeight(j, sweep.current_weight, critical))
+    return sorted(out, key=lambda c: (c.margin is None, c.margin or 0.0))

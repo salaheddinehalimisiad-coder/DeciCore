@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import math
+from dataclasses import dataclass
 from datetime import date, datetime
 from pathlib import Path
 from typing import Any
@@ -39,6 +40,19 @@ from mcda_core.model import Alternative, Criterion, Direction, Problem, ProblemK
 
 class Base(DeclarativeBase):
     pass
+
+
+@dataclass(frozen=True)
+class ProblemSummary:
+    """Fiche d'un problème enregistré, sans charger sa matrice."""
+
+    id: str
+    name: str
+    kind: str
+    alternatives: int
+    criteria: int
+    created_at: date
+    runs: int
 
 
 class ProblemRow(Base):
@@ -224,6 +238,23 @@ class SqliteRepository:
     def list_problems(self) -> list[tuple[str, str]]:
         with Session(self.engine) as session:
             return [(r.id, r.name) for r in session.scalars(select(ProblemRow))]
+
+    def summaries(self) -> list[ProblemSummary]:
+        """Problèmes enregistrés, du plus récent au plus ancien (écran d'accueil, explorateur)."""
+        with Session(self.engine) as session:
+            out = [
+                ProblemSummary(
+                    r.id,
+                    r.name,
+                    r.kind,
+                    len(r.alternatives),
+                    len(r.criteria),
+                    r.created_at,
+                    len(r.runs),
+                )
+                for r in session.scalars(select(ProblemRow))
+            ]
+        return sorted(out, key=lambda s: (s.created_at, s.name), reverse=True)
 
     def delete(self, problem_id: str) -> None:
         with Session(self.engine) as session, session.begin():

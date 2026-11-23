@@ -28,7 +28,7 @@ decicore = "mcda_app.main:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-mcda_app = ["resources/*"]
+mcda_app = ["resources/*", "i18n/*.json"]
 
 [tool.pytest.ini_options]
 filterwarnings = ["ignore::UserWarning:pymcdm.*"]

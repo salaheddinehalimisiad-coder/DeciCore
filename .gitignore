@@ -34,3 +34,23 @@ verif_log.txt
 .idea/
 .DS_Store
 Thumbs.db
+
+
+# Fichiers mis de côté (non versionnés)
+_archives/
+
+# Fichiers intermédiaires LaTeX
+*.aux
+*.fdb_latexmk
+*.fls
+*.out
+*.toc
+*.lof
+*.lot
+*.log
+*.synctex.gz
+*.bbl
+*.blg
+*.bcf
+*.run.xml
+*/latex/main.pdf

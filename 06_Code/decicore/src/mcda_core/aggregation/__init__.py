@@ -6,9 +6,11 @@ from mcda_core.aggregation.consensus import (
     borda,
     consensus,
     copeland,
+    first_rank_votes,
     kendall_tau,
     mean_rank,
     rank_table,
+    spearman_rho,
 )
 
 __all__ = [
@@ -17,7 +19,9 @@ __all__ = [
     "borda",
     "consensus",
     "copeland",
+    "first_rank_votes",
     "kendall_tau",
     "mean_rank",
     "rank_table",
+    "spearman_rho",
 ]

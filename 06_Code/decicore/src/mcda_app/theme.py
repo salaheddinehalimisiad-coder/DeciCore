@@ -61,4 +61,29 @@ QWidget#inspector {{ background: {PANEL}; border-left: 1px solid {BORDER}; }}
 QStatusBar {{ background: {MARINE}; color: #e8ebf7; }}
 QStatusBar QLabel {{ color: #e8ebf7; padding: 0 8px; }}
 QListWidget#problems {{ border: 1px solid #dcdcd5; }}
+QWidget#activityBar {{ background: #1b2152; }}
+QToolButton#activity {{ border: none; border-left: 3px solid transparent; padding: 10px; border-radius: 0; }}
+QToolButton#activity:hover {{ background: #262e6b; }}
+QToolButton#activity:checked {{ border-left: 3px solid #ffffff; background: #262e6b; }}
+QWidget#sidePanel {{ background: {PANEL}; border-right: 1px solid {BORDER}; }}
+QListWidget#sideList {{ background: {PANEL}; border: none; }}
+QListWidget#sideList::item {{ padding: 6px 8px; }}
+QListWidget#sideList::item:selected {{ background: #dfe4f4; color: #141a45; }}
+QWidget#inspector QLabel {{ background: transparent; }}
+QLabel#inspectorTitle {{ font-size: 8pt; font-weight: 600; color: {MUTED}; padding-top: 10px; }}
+QUndoView {{ background: #ffffff; border: 1px solid #dcdcd5; }}
+QPlainTextEdit#console {{ font-family: "{MONO_FONT}", Consolas, monospace; font-size: 9pt;
+    background: #fbfbf9; border: 1px solid #dcdcd5; }}
+QPushButton#homeAction {{ text-align: left; padding: 9px 14px; }}
+QPushButton#homePrimary {{ text-align: left; padding: 9px 14px; background: {MARINE}; color: #ffffff;
+    border-color: #1a2460; }}
+QPushButton#homePrimary:hover {{ background: #1a2460; }}
+QPushButton#sampleCard {{ text-align: left; padding: 10px 14px; }}
+QPushButton#sampleCard:hover {{ border-color: {MARINE}; background: #f5f7fd; }}
+QLabel#brand {{ font-size: 22pt; font-weight: 700; color: {MARINE}; }}
+QLabel#h2 {{ font-size: 11pt; font-weight: 600; color: #11151c; }}
+*:focus {{ outline: none; }}
+QPushButton:focus, QToolButton:focus, QCheckBox:focus, QRadioButton:focus {{
+    border: 2px solid #3b5bdb; }}
+QTableView:focus, QTreeWidget:focus, QListWidget:focus {{ border: 1px solid #3b5bdb; }}
 """

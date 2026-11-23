@@ -1,0 +1,41 @@
+<section id="validation" data-transition="fade">
+<p class="hd-num">3</p>
+<div class="hd-bar"></div>
+<h2 class="hd-title">Étude expérimentale : Validation</h2>
+<p class="hd-sub">Des résultats vérifiés contre la littérature</p>
+<div class="kpis">
+<div class="kpi a1"><p class="v">457</p><p class="l">tests automatisés, 0 échec</p></div>
+<div class="kpi k2 a2"><p class="v">97,6 %</p><p class="l">de couverture du cœur</p></div>
+<div class="kpi k3 a3"><p class="v">32 ms</p><p class="l">50 alternatives × 20 critères</p></div>
+<div class="kpi k4 a4"><p class="v">15</p><p class="l">défauts trouvés et corrigés</p></div>
+</div>
+<div class="row" style="gap:40px;margin-top:36px">
+<svg class="a5" viewBox="0 0 1060 420" width="1060" height="420" aria-label="Coefficients de proximité TOPSIS des six fournisseurs de Menon et Ravi, retrouvés par DeciCore">
+<g font-family="Fira Sans, sans-serif">
+<text x="0" y="30" font-size="30" font-weight="700" fill="#212d74">TOPSIS — Menon et Ravi (2022), 6 fournisseurs</text>
+<line x1="40" y1="350" x2="1060" y2="350" stroke="#3b4677" stroke-width="2"/>
+<g fill="#7890cd">
+<rect x="70" y="134" width="110" height="216"/><rect x="235" y="275" width="110" height="75"/><rect x="400" y="184" width="110" height="166"/><rect x="565" y="241" width="110" height="109"/><rect x="730" y="94" width="110" height="256"/><rect x="895" y="203" width="110" height="147"/>
+</g>
+<g fill="#00b050" stroke="#ffffff" stroke-width="3">
+<circle cx="125" cy="134" r="12"/><circle cx="290" cy="275" r="12"/><circle cx="455" cy="184" r="12"/><circle cx="620" cy="241" r="12"/><circle cx="785" cy="94" r="12"/><circle cx="950" cy="203" r="12"/>
+</g>
+<g font-size="26" text-anchor="middle" fill="#000000">
+<text x="125" y="116">0,72</text><text x="290" y="257">0,25</text><text x="455" y="166">0,55</text><text x="620" y="223">0,36</text><text x="785" y="76" font-weight="700">0,85</text><text x="950" y="185">0,49</text>
+<text x="125" y="384">S1</text><text x="290" y="384">S2</text><text x="455" y="384">S3</text><text x="620" y="384">S4</text><text x="785" y="384">S5</text><text x="950" y="384">S6</text>
+</g>
+<text x="0" y="416" font-size="24" fill="#3b4677">Barres : valeurs publiées · points verts : DeciCore (écart &lt; 0,001)</text>
+</g>
+</svg>
+<div class="carte a6" style="justify-content:center">
+<h3>ELECTRE II — Huang et Chen (2005)</h3>
+<p style="margin-bottom:14px">Préordre final retrouvé à l'identique :</p>
+<p style="font-size:44px;font-weight:700;color:#212d74">1, 6 › 2, 3 › 4, 5</p>
+<p style="margin-top:14px">Code vérifié par ruff et mypy strict : <span class="vert">0 alerte</span></p>
+</div>
+</div>
+<p class="foot">DeciCore · Soutenance MOAD · EMP 2025-2026</p>
+<svg class="pg-tab" viewBox="0 0 96 68" aria-label="Onglet de page"><path d="M30 1H95V67H1V30Z" fill="#d9e3f3" stroke="#2f528f" stroke-width="2"/></svg>
+<p class="pg-num">14</p>
+<aside>Quatre chiffres : 457 tests (unitaires, intégration, interface), 97,6 % de couverture du cœur, 32 ms pour un problème de 50 alternatives sur 20 critères, et 15 défauts trouvés puis corrigés pendant la validation. Surtout, les méthodes sont comparées à des résultats publiés : les coefficients TOPSIS de Menon et Ravi sont retrouvés à moins de 0,001 près, et le préordre ELECTRE II de Huang et Chen est identique. (≈ 1 min 30)</aside>
+</section>

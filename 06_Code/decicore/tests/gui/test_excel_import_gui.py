@@ -72,8 +72,14 @@ def test_template_is_written_where_chosen(window, tmp_path, monkeypatch):
 
 def test_menu_entries_exist(window):
     file_menu = next(a.menu() for a in window.menuBar().actions() if a.text() == "&Fichier")
-    texts = [a.text() for a in file_menu.actions()]
-    assert "Importer depuis Excel…" in texts and "Enregistrer un modèle Excel…" in texts
+    texts = [a.text().replace("&", "") for a in file_menu.actions()]
+    assert "Importer (Excel, CSV, JSON)…" in texts
+    assert "Exporter le problème en JSON…" in texts and "Dupliquer le problème" in texts
+    templates = next(a.menu() for a in file_menu.actions() if a.text() == "Modèles à remplir")
+    assert [a.text().replace("&", "") for a in templates.actions()] == [
+        "Modèle Excel…",
+        "Modèle CSV…",
+    ]
 
 
 def test_controller_import_raises_without_touching_state(tmp_path):

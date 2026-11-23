@@ -33,6 +33,18 @@ def build_supplier_problem() -> Problem:
     return problem
 
 
+@pytest.fixture(autouse=True)
+def _isolated_settings(tmp_path_factory: pytest.TempPathFactory) -> None:
+    """Préférences de l'interface (langue…) dans un dossier temporaire, jamais celles de
+    l'utilisateur : un test ne doit pas démarrer en arabe parce que l'application l'était."""
+    try:
+        from PySide6.QtCore import QSettings  # noqa: PLC0415 — facultatif hors interface
+    except ImportError:
+        return
+    folder = str(tmp_path_factory.getbasetemp() / "qsettings")
+    QSettings.setPath(QSettings.Format.IniFormat, QSettings.Scope.UserScope, folder)
+
+
 @pytest.fixture
 def supplier_problem() -> Problem:
     return build_supplier_problem()

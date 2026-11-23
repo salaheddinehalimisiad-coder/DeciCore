@@ -1,0 +1,742 @@
+% ============================================================
+\begin{document}
+
+\begin{titlepage}
+  \thispagestyle{empty}
+  \centering
+  {\large \textbf{République Algérienne Démocratique et Populaire}}\\[0.15cm]
+  {\large Ministère de la Défense Nationale}\\[0.15cm]
+  {\large \textbf{École Militaire Polytechnique}}\\[0.1cm]
+  {\large \textit{Chahid Abderrahmane Taleb}}\\[0.6cm]
+  \includegraphics[width=0.25\textwidth]{logo.png}\par
+  \vspace{0.4cm}
+  \rule{\linewidth}{0.8mm}\\[0.25cm]
+  {\Huge \bfseries Rapport final}\\[0.25cm]
+  \rule{\linewidth}{0.8mm}\\[0.6cm]
+  {\LARGE \bfseries DeciCore~: logiciel générique\\[0.1cm] d'aide à la décision multicritère}\\[0.4cm]
+  {\large \textit{Conception, réalisation et validation\\[0.05cm] (version 0.1.0)}}\\[0.6cm]
+  \begin{center}
+    \large
+    \textbf{Module :} Méthodes et Outils d'Aide à la Décision (MOAD)\\[0.2cm]
+    \textbf{Spécialité :} Génie informatique\\[0.2cm]
+    \textbf{Option :} SIAD (Système d'Information et Aide à la Décision)
+  \end{center}
+  \vspace{0.6cm}
+  \ifx\encadrant\empty
+    \begin{minipage}{\textwidth}
+      \centering\large
+      \textbf{RÉALISÉ PAR :}\\[0.2cm]
+      E.O.C : HALIMI Mohamed Salah Eddine\\
+      E.O.C : MEHALAEIN Souha Djihane
+    \end{minipage}
+  \else
+    \begin{minipage}{0.55\textwidth}
+      \begin{flushleft}\large
+        \textbf{RÉALISÉ PAR :}\\[0.2cm]
+        E.O.C : HALIMI Mohamed Salah Eddine\\
+        E.O.C : MEHALAEIN Souha Djihane
+      \end{flushleft}
+    \end{minipage}\hfill
+    \begin{minipage}{0.44\textwidth}
+      \begin{flushright}\large
+        \textbf{ENCADRÉ PAR :}\\[0.2cm]
+        \encadrant
+      \end{flushright}
+    \end{minipage}
+  \fi
+  \vspace{1.2cm}
+
+  {\large \textbf{Année universitaire : 2025/2026}}
+\end{titlepage}
+\cleardoublepage
+
+% ────────────────────────────────────────────────────────────
+\chapter*{Résumé}
+\addcontentsline{toc}{chapter}{Résumé}
+\thispagestyle{empty}
+
+Choisir un fournisseur, un équipement ou un projet revient souvent à arbitrer
+entre des critères contradictoires~: le moins cher n'est ni le plus fiable ni
+le plus rapide. Ce rapport présente \textbf{DeciCore}, un logiciel de bureau
+générique, écrit en Python, qui modélise un problème de décision, applique
+cinq méthodes multicritères (SAW, TOPSIS, AHP, ELECTRE~II et PROMETHEE~II),
+cinq critères de décision dans l'incertitude, l'espérance mathématique et
+l'arbre de décision, puis agrège les classements et produit une
+recommandation argumentée, assortie de son niveau de consensus et de sa
+robustesse.
+
+Le cœur de calcul est une bibliothèque indépendante de l'interface, réutilisable
+dans le projet de fin d'études. Il reproduit les résultats publiés de neuf
+sources de la littérature, s'accorde avec la bibliothèque pymcdm à $10^{-9}$
+près et est couvert à 97,6\,\% par 457~tests automatisés. Le même code traite,
+sans modification, un cas publié de sélection de fournisseurs, des offres
+réelles relevées en ligne, des ordinateurs portables et des projets
+d'investissement.
+
+\vspace{0.5cm}
+{\sloppy\noindent\textbf{Mots-clés~:} aide multicritère à la décision,
+sélection de fournisseurs, TOPSIS, AHP, ELECTRE~II, PROMETHEE~II, analyse de
+sensibilité, robustesse, Python, PySide6.\par}
+\cleardoublepage
+
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+\thispagestyle{empty}
+
+Choosing a supplier, a piece of equipment or a project usually means trading
+off conflicting criteria. This report presents \textbf{DeciCore}, a generic
+desktop application written in Python that models a decision problem, applies
+five multi-criteria methods (SAW, TOPSIS, AHP, ELECTRE~II and PROMETHEE~II),
+five criteria for decision under uncertainty, expected value and decision
+trees, then aggregates the rankings into a justified recommendation together
+with its consensus level and robustness.
+
+The computing core is a library independent of the user interface and
+reusable in the final-year project. It reproduces the published results of
+nine literature sources, agrees with the pymcdm library to $10^{-9}$, and is
+covered at 97.6\,\% by 457 automated tests. The same code handles a published
+supplier-selection case, real online offers, laptops and investment projects
+without any change.
+
+\vspace{0.5cm}
+{\sloppy\noindent\textbf{Keywords~:} multi-criteria decision analysis,
+supplier selection, TOPSIS, AHP, ELECTRE~II, PROMETHEE~II, sensitivity
+analysis, robustness, Python, PySide6.\par}
+\cleardoublepage
+
+\tableofcontents
+\cleardoublepage
+\listoffigures
+\addcontentsline{toc}{chapter}{Liste des figures}
+\listoftables
+\addcontentsline{toc}{chapter}{Liste des tableaux}
+\cleardoublepage
+
+\chapter*{Liste des acronymes}
+\addcontentsline{toc}{chapter}{Liste des acronymes}
+\markboth{Liste des acronymes}{}
+\begin{acronym}[PROMETHEE]
+  \acro{ADR}{Architecture Decision Record}
+  \acro{AHP}{Analytic Hierarchy Process}
+  \acro{ELECTRE}{ÉLimination Et Choix Traduisant la REalité}
+  \acro{MCDA}{Multi-Criteria Decision Analysis}
+  \acro{MOAD}{Méthodes et Outils d'Aide à la Décision}
+  \acro{MVC}{Modèle -- Vue -- Contrôleur}
+  \acro{PFE}{Projet de Fin d'Études}
+  \acro{PROMETHEE}{Preference Ranking Organization METHod for Enrichment Evaluations}
+  \acro{RC}{Ratio de Cohérence}
+  \acro{RSE}{Responsabilité Sociétale des Entreprises}
+  \acro{RTL}{Right To Left (écriture de droite à gauche)}
+  \acro{SAW}{Simple Additive Weighting}
+  \acro{TOPSIS}{Technique for Order of Preference by Similarity to Ideal Solution}
+  \acro{VEIP}{Valeur Espérée de l'Information Parfaite}
+\end{acronym}
+\cleardoublepage
+
+% ────────────────────────────────────────────────────────────
+\chapter*{Introduction générale}
+\addcontentsline{toc}{chapter}{Introduction générale}
+\markboth{Introduction générale}{}
+
+Dans une organisation, de nombreuses décisions consistent à retenir une option
+parmi plusieurs en tenant compte de critères qui s'opposent. Lorsque le nombre
+d'alternatives et de critères augmente, le décideur ne peut plus comparer
+mentalement l'ensemble des données~; sa décision devient subjective et
+difficile à justifier. Les méthodes d'aide multicritère à la décision
+structurent ce type de problème~: elles modélisent les alternatives, les
+critères et leurs poids, puis produisent un classement argumenté.
+
+Le module \ac{MOAD} demandait de concevoir et de développer en Python un
+logiciel qui mette en œuvre ces méthodes, à partir du cas d'une entreprise
+industrielle qui doit choisir son meilleur fournisseur. Le même outil devait
+traiter d'autres problèmes sans être redéveloppé, et son moteur de calcul
+devait pouvoir être réutilisé sans modification dans notre \ac{PFE}, consacré
+à la fusion et à l'analyse multicritère de données hétérogènes.
+
+La question qui guide ce travail est la suivante~: \textbf{comment aider un
+décideur à choisir, de façon rationnelle, traçable et robuste, la meilleure
+alternative parmi $N$ selon $M$ critères hétérogènes, alors que les méthodes
+ne donnent pas toujours le même classement et que les poids sont subjectifs~?}
+
+Le rapport est organisé en cinq chapitres. Le premier présente le contexte et
+le cahier des charges. Le deuxième expose les méthodes mises en œuvre. Le
+troisième décrit la conception, le quatrième la réalisation, et le cinquième
+la validation et une étude de cas complète. Une conclusion dresse le bilan et
+les perspectives.
+
+\cleardoublepage
+
+% ============================================================
+\chapter{Contexte et cahier des charges}
+
+\section{Introduction}
+
+Ce chapitre rappelle la problématique, les objectifs et les exigences fixés
+par le cahier des charges, qui servent de référence à la suite du rapport.
+
+\section{Problématique}
+
+Quatre difficultés rendent la décision multicritère délicate. Les méthodes ne
+donnent pas toujours le même classement, car elles ne modélisent pas la
+préférence de la même façon~: certaines compensent un mauvais score par de
+bons scores ailleurs, d'autres non. Les poids des critères sont subjectifs et
+peuvent faire basculer la décision. Certaines décisions se prennent dans
+l'incertitude, sans probabilités, ou dans le risque, avec des probabilités
+connues. Enfin, l'outil doit être générique~: passer du choix d'un fournisseur
+à celui d'un ordinateur portable ne doit demander aucune modification du code.
+
+\section{Objectifs}
+
+L'objectif général est de développer un logiciel de bureau générique,
+modulaire et orienté objet, qui modélise, analyse et résout un problème de
+décision multicritère, puis produit une recommandation justifiée et
+exportable. Les objectifs qualité sont la généricité, la réutilisabilité du
+cœur de calcul et la transparence~: chaque étape de calcul doit être
+consultable. Le Tableau~\ref{tab:exigences} récapitule les exigences
+fonctionnelles et leur réalisation.
+
+\begin{table}[htbp]
+\centering
+\caption{Exigences fonctionnelles du cahier des charges et réalisation}
+\label{tab:exigences}
+\small
+\begin{tabularx}{\textwidth}{@{}l L c@{}}
+\toprule
+\textbf{ID} & \textbf{Exigence} & \textbf{État} \\
+\midrule
+EF-01 à 05 & Gestion du problème, des alternatives, des critères, échelles qualitatives, matrice éditable & réalisé \\
+EF-06 & Import d'un problème depuis Excel, CSV ou JSON & réalisé \\
+EF-07 & Validation des données (V-01 à V-14) avant tout calcul & réalisé \\
+EF-08 à 10 & Poids saisis et normalisés, AHP avec \ac{RC}, entropie & réalisé \\
+EF-11 à 14 & Normalisation, cinq méthodes, étapes intermédiaires, comparaison & réalisé \\
+EF-15 & Rang moyen, Borda, Copeland, vote du premier rang & réalisé \\
+EF-16 à 18 & Incertitude (5 critères), espérance, arbre de décision & réalisé \\
+EF-19, 20 & Sensibilité ($\pm 10$ à $\pm 50$\,\%), Monte-Carlo, poids critique & réalisé \\
+EF-21, 22 & Graphiques, recommandation textuelle & réalisé \\
+EF-23 & Export Excel, JSON et PDF & réalisé \\
+EF-24, 25 & Jeux intégrés, annuler et rétablir & réalisé \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Les exigences non fonctionnelles portent sur la modularité (le cœur ne doit
+importer aucune bibliothèque graphique), l'extensibilité (une nouvelle méthode
+s'ajoute par une classe enregistrée), la performance (moins d'une seconde pour
+$50 \times 20$, moins de dix secondes pour 10\,000 tirages), l'ergonomie, la
+langue et l'accessibilité, la qualité du code (couverture d'au moins 80\,\%)
+et la traçabilité de chaque résultat.
+
+\section{Conclusion}
+
+Le cahier des charges définit un logiciel complet, de la saisie à la
+recommandation, et des critères d'acceptation vérifiables. Le chapitre
+suivant présente les méthodes qu'il impose.
+
+% ============================================================
+\chapter{Méthodes d'aide à la décision}
+
+\section{Introduction}
+
+Un problème multicritère se représente par une matrice de décision $X =
+(x_{ij})$, où $x_{ij}$ est la performance de l'alternative $a_i$
+($i = 1, \dots, m$) sur le critère $g_j$ ($j = 1, \dots, n$), et par un vecteur
+de poids $w$ de somme 1. Chaque critère est à maximiser ou à minimiser. Ce
+chapitre présente les méthodes retenues~\cite{hwang1981, roy1985}.
+
+\section{Pondération et normalisation}
+
+Les poids peuvent être saisis puis ramenés à une somme de 1, obtenus par
+\ac{AHP} ou calculés par l'entropie de Shannon. Cette dernière méthode,
+objective, donne plus de poids aux critères qui dispersent le plus les
+alternatives~:
+\[
+p_{ij} = \frac{x_{ij}}{\sum_i x_{ij}}, \qquad
+e_j = -\frac{1}{\ln m}\sum_i p_{ij}\ln p_{ij}, \qquad
+w_j = \frac{1 - e_j}{\sum_k (1 - e_k)}.
+\]
+Quatre normalisations ramènent les performances à une échelle commune où un
+score plus grand est meilleur~: min-max, vectorielle, par la somme et par le
+maximum. Chacune tient compte du sens du critère.
+
+\section{Méthodes multicritères}
+
+\paragraph{SAW.} La somme pondérée des performances normalisées $r_{ij}$
+donne le score $S_i = \sum_j w_j r_{ij}$~; c'est la méthode compensatoire de
+référence.
+
+\paragraph{TOPSIS.} Après normalisation vectorielle et pondération
+($v_{ij} = w_j x_{ij} / \lVert x_{\cdot j} \rVert$), on détermine l'idéal
+$A^+$ et l'anti-idéal $A^-$, puis les distances euclidiennes $D_i^+$ et
+$D_i^-$. Le coefficient de proximité $C_i = D_i^- / (D_i^+ + D_i^-)$ classe les
+alternatives.
+
+\paragraph{AHP.} Les critères, puis les alternatives sur chaque critère, sont
+comparés deux à deux sur l'échelle de Saaty~\cite{saaty1980}. Les priorités
+sont données par le vecteur propre principal de la matrice de comparaison.
+La cohérence est mesurée par $IC = (\lambda_{\max} - n)/(n - 1)$ et le ratio
+$RC = IC / IA$, jugé acceptable lorsqu'il est inférieur à 0,10.
+
+\paragraph{ELECTRE~II.} Pour chaque paire $(a, b)$, l'indice de concordance
+$C(a,b) = \sum_{j : g_j(a) \geq g_j(b)} w_j$ mesure la part des critères en
+faveur de $a$, et l'indice de discordance $D(a,b) = \max_j
+(g_j(b) - g_j(a)) / (\max g_j - \min g_j)$ la force de l'opposition. Deux
+relations de surclassement, forte et faible, sont construites avec les seuils
+$c^- < c^0 < c^+$ et $d^2 < d^1$. Une distillation descendante et une
+distillation ascendante fournissent deux préordres, dont la moyenne des rangs
+donne le classement final~\cite{roy1985}.
+
+\paragraph{PROMETHEE~II.} Pour chaque critère, une fonction de préférence
+$P_j$ (parmi six types, avec les seuils $q$, $p$ et $s$) transforme l'écart
+entre deux alternatives en degré de préférence. L'indice
+$\pi(a,b) = \sum_j w_j P_j(a,b)$ donne les flux sortant $\phi^+$, entrant
+$\phi^-$ et net $\phi = \phi^+ - \phi^-$, qui classe les
+alternatives~\cite{brans1985}.
+
+\section{Décision dans l'incertitude et dans le risque}
+
+Sans probabilités, cinq critères s'appliquent à une matrice des gains~: Wald
+(maximin, pessimiste), Maximax (optimiste), Laplace (moyenne des gains),
+Hurwicz ($\alpha \max + (1 - \alpha)\min$) et Savage (minimax des regrets).
+Une matrice de coûts est inversée automatiquement. Lorsque les probabilités
+sont connues, l'espérance mathématique et la \ac{VEIP} s'ajoutent, et l'arbre
+de décision est évalué par induction arrière.
+
+\section{Agrégation, sensibilité et robustesse}
+
+Les classements des méthodes sont agrégés par le rang moyen, départagé par
+Borda puis par Copeland, et complétés par le vote du premier rang. L'accord
+entre deux méthodes est mesuré par le $\tau$ de Kendall et le $\rho$ de
+Spearman. Le niveau de consensus est la part des méthodes qui placent le
+gagnant premier. L'analyse de sensibilité fait varier le poids d'un critère,
+les autres gardant leurs proportions~; la robustesse est estimée par des
+tirages de poids selon une loi de Dirichlet centrée sur les poids saisis, qui
+donnent la fréquence de victoire de chaque alternative, l'indice de stabilité
+et le poids critique qui ferait changer la première place.
+
+\section{Conclusion}
+
+Les méthodes retenues couvrent les deux grandes familles, compensatoire
+(SAW, TOPSIS, AHP) et de surclassement (ELECTRE~II, PROMETHEE~II). Leur
+divergence n'est pas une faiblesse~: elle justifie l'agrégation et l'analyse
+de robustesse présentées dans ce chapitre.
+
+% ============================================================
+\chapter{Conception}
+
+\section{Introduction}
+
+Ce chapitre présente les cas d'utilisation, l'architecture en couches et les
+principales décisions de conception de DeciCore.
+
+\section{Cas d'utilisation}
+
+Deux acteurs principaux interagissent avec le logiciel~: le décideur, qui
+décrit le problème, saisit les données, lance les méthodes et exporte la
+recommandation, et l'analyste, qui règle les paramètres avancés et étudie la
+sensibilité. La Figure~\ref{fig:cu} présente les douze cas d'utilisation.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/01_cas_utilisation.png}
+\caption{Diagramme des cas d'utilisation}
+\label{fig:cu}
+\end{figure}
+
+\section{Architecture}
+
+L'architecture suit la chaîne imposée Modèle, Logique métier, Interface et
+Visualisation (Figure~\ref{fig:c4}). Le paquet \texttt{mcda\_core} contient le
+modèle (problème, alternatives, critères), la validation, la normalisation, la
+pondération, les méthodes, l'incertitude, le risque, l'agrégation, la
+sensibilité, la recommandation et la persistance. Il n'importe aucune
+bibliothèque graphique~: un test d'architecture le vérifie à chaque exécution
+de la suite. Le paquet \texttt{mcda\_app} contient l'interface PySide6,
+organisée selon le patron \ac{MVC}~: un contrôleur unique fait le lien entre
+les écrans et le cœur de calcul.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/07_c4_conteneurs.png}
+\caption{Architecture C4~: conteneurs de DeciCore}
+\label{fig:c4}
+\end{figure}
+
+\section{Modèle et logique métier}
+
+Le problème est la racine de l'agrégat~: il garantit la cohérence entre la
+liste des alternatives, celle des critères et la matrice, stockée sous forme
+de tableau NumPy. Les méthodes héritent d'une classe abstraite
+\texttt{MCDAMethod} et s'inscrivent dans un registre (patrons Stratégie et
+Registre, Figure~\ref{fig:classes})~: l'interface construit sa liste de
+méthodes à partir du registre, de sorte qu'une sixième méthode s'ajoute sans
+modifier aucun écran. Chaque résultat conserve la méthode, ses paramètres et
+la date du calcul, et les étapes intermédiaires restent consultables.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/02b_classes_metier.png}
+\caption{Diagramme de classes de la logique métier}
+\label{fig:classes}
+\end{figure}
+
+\section{Décisions d'architecture}
+
+Le Tableau~\ref{tab:adr} résume les principales décisions.
+
+\begin{table}[htbp]
+\centering
+\caption{Principales décisions d'architecture}
+\label{tab:adr}
+\small
+\begin{tabularx}{\textwidth}{@{}l L@{}}
+\toprule
+\textbf{Décision} & \textbf{Justification} \\
+\midrule
+Cœur sans dépendance graphique & Réutilisation dans le \ac{PFE}, tests rapides et isolés \\
+Stratégie et registre pour les méthodes & Ajout d'une méthode sans toucher à l'interface \\
+SQLite (SQLAlchemy) pour la persistance & Base locale sans serveur, historique des calculs \\
+Réglages enregistrés en JSON versionné & Formes variables (matrices, arbre), compatibilité ascendante \\
+Graphiques dessinés avec Qt & Aucune dépendance web, export PDF fidèle \\
+Calculs longs dans un fil séparé & Interface réactive pendant le Monte-Carlo \\
+Libellés externalisés (clé = texte français) & Version arabe sans modifier les écrans \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Conclusion}
+
+La séparation stricte entre le cœur de calcul et l'interface, et
+l'utilisation de patrons de conception éprouvés, rendent DeciCore générique,
+extensible et réutilisable.
+
+% ============================================================
+\chapter{Réalisation}
+
+\section{Introduction}
+
+Ce chapitre présente l'environnement technique, l'interface du logiciel et
+ses fonctions transverses~: échanges de fichiers, langue et accessibilité.
+
+\section{Environnement technique}
+
+DeciCore est écrit en Python~3.13 (compatible avec la version 3.11). Le cœur
+de calcul s'appuie sur NumPy, pandas, SQLAlchemy et OpenPyXL~; l'interface sur
+PySide6. La qualité est contrôlée par pytest (457~tests), ruff (style
+PEP~8) et mypy en mode strict (64~fichiers source). Le logiciel compte environ
+13\,600~lignes de code et de tests.
+
+\section{Interface}
+
+Le logiciel s'ouvre sur un écran d'Accueil (Figure~\ref{fig:accueil}) qui
+propose de créer un problème, d'en ouvrir un, d'importer un fichier ou de
+charger un jeu de test. La fenêtre de travail (Figure~\ref{fig:fenetre})
+comprend une barre d'activité et un explorateur des huit étapes du cahier des
+charges, chacune signalée par une icône d'état, l'écran courant au centre et
+un panneau d'information à droite, qui résume le classement agrégé, l'accord
+entre méthodes, les paramètres et l'historique des modifications.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/00_accueil.png}
+\caption{Écran d'Accueil de DeciCore}
+\label{fig:accueil}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/01_fenetre_probleme.png}
+\caption{Fenêtre de travail~: explorateur des étapes, écran Problème, panneau d'information}
+\label{fig:fenetre}
+\end{figure}
+
+La validation s'exécute après chaque modification~: les quatorze règles du
+cahier des charges sont vérifiées, et une erreur bloquante empêche tout
+calcul. La cellule fautive est surlignée et un double clic sur le message la
+sélectionne (Figure~\ref{fig:validation}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/06_matrice_erreur.png}
+\caption{Validation~: valeur manquante signalée et localisée (règle V-03)}
+\label{fig:validation}
+\end{figure}
+
+L'écran Résultats (Figure~\ref{fig:resultats}) présente les rangs par
+méthode, les scores de la méthode choisie, le radar des profils, les étapes
+de calcul et un journal du dernier calcul. Les écrans Comparaison,
+Sensibilité, Incertitude, Arbre et Rapport complètent l'analyse~; ils sont
+présentés au Chapitre~\ref{chap:validation} sur l'étude de cas.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/08_resultats.png}
+\caption{Écran Résultats~: rangs par méthode, scores et étapes de calcul}
+\label{fig:resultats}
+\end{figure}
+
+\section{Échanges de fichiers et traçabilité}
+
+Un problème complet s'importe depuis un classeur Excel, un fichier CSV ou un
+fichier JSON~; toutes les erreurs d'un fichier sont signalées en une fois,
+avec leur emplacement. Les résultats s'exportent en PDF (rapport avec
+l'en-tête de l'école), en Excel et en JSON~; ce dernier format consigne, pour
+chaque méthode, ses paramètres, les poids utilisés et la date du calcul. Les
+problèmes et l'historique de leurs calculs sont conservés dans une base
+SQLite.
+
+\section{Langue et accessibilité}
+
+Les libellés de l'interface sont externalisés dans un fichier par langue. Le
+menu Affichage bascule l'interface en arabe, en lecture de droite à gauche
+(Figure~\ref{fig:arabe}). Toute l'application se pilote au clavier~: chaque
+bouton porte une lettre soulignée, les touches Ctrl+0 à Ctrl+9 changent
+d'étape, et chaque contrôle possède un nom lu par les lecteurs d'écran.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/14_arabe.png}
+\caption{Interface en arabe, de droite à gauche}
+\label{fig:arabe}
+\end{figure}
+
+\section{Conclusion}
+
+L'interface suit les étapes du cahier des charges et rend chaque calcul
+visible. Les échanges de fichiers, la traçabilité et l'accessibilité en font
+un outil utilisable au-delà du cadre du module.
+
+% ============================================================
+\chapter{Validation et étude de cas}
+\label{chap:validation}
+
+\section{Introduction}
+
+Un logiciel d'aide à la décision qui se trompe ne s'arrête pas~: il
+recommande simplement la mauvaise alternative. Ce chapitre présente la
+démarche de validation, puis une étude de cas complète sur le choix d'un
+fournisseur.
+
+\section{Démarche de validation}
+
+La validation repose sur quatre types de références indépendantes du code
+testé~: des résultats publiés, la bibliothèque indépendante pymcdm, des
+calculs à la main et des propriétés mathématiques générales. Le
+Tableau~\ref{tab:references} résume les références publiées.
+
+\begin{table}[htbp]
+\centering
+\caption{Résultats publiés reproduits par DeciCore}
+\label{tab:references}
+\small
+\begin{tabularx}{\textwidth}{@{}l l L@{}}
+\toprule
+\textbf{Source} & \textbf{Méthode} & \textbf{Résultat} \\
+\midrule
+Hwang et Yoon~\cite{hwang1981} & TOPSIS & proximités des quatre avions retrouvées \\
+Menon et Ravi~\cite{menon2022} & TOPSIS & six proximités de fournisseurs à $10^{-4}$, même classement \\
+Mareschal (trois exercices) & PROMETHEE~II & classements et flux publiés retrouvés \\
+Exemple de Saaty (voiture) & AHP & priorités publiées retrouvées \\
+Huang et Chen~\cite{huang2005} & ELECTRE~II & préordres $V'$, $V''$ et classement final retrouvés (une configuration) \\
+Anderson et al., Hillier et Lieberman & Incertitude, risque, arbre & critères, espérances, VEIP et arbre retrouvés \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Les cinq méthodes donnent par ailleurs les mêmes scores que pymcdm sur
+72~problèmes tirés au hasard, à $10^{-9}$ près, pour les méthodes que cette
+bibliothèque couvre. La suite complète compte 457~tests~: 454 réussissent,
+3 sont ignorés et aucun n'échoue. Le cœur de calcul est couvert à 97,6\,\%,
+pour un seuil de 80\,\%. Les cinq méthodes traitent un problème de
+$50 \times 20$ en 0,03~s, et 10\,000 tirages de Monte-Carlo prennent de 1,4 à
+6,0~s selon la méthode, conformément à l'exigence ENF-04.
+
+\section{Généricité}
+
+Le cahier des charges impose plusieurs jeux de données. Tous sont traités par
+le même code (Tableau~\ref{tab:jeux})~: un cas publié de sélection de
+fournisseurs, les offres réelles de huit distributeurs pour un roulement
+industriel, des ordinateurs portables relevés sur les boutiques des
+constructeurs, des projets d'investissement, un problème dans l'incertitude
+et un jeu construit pour que les méthodes divergent.
+
+\begin{table}[htbp]
+\centering
+\caption{Jeux de données du cahier des charges}
+\label{tab:jeux}
+\small
+\begin{tabularx}{\textwidth}{@{}l c L@{}}
+\toprule
+\textbf{Jeu} & \textbf{Taille} & \textbf{Rôle} \\
+\midrule
+A1 Fournisseurs publiés & $6 \times 16$ & exactitude (Menon et Ravi, 2022) \\
+A2 Offres réelles & $8 \times 7$ & réalisme, critères qualitatifs et RSE, import Excel \\
+B Ordinateurs portables & $4 \times 7$ & généricité, critères min et max mêlés \\
+C Projets & $5 \times 5$ & critères de natures différentes \\
+D Incertitude & $4 \times 4$ & Wald, Maximax, Laplace, Hurwicz, Savage \\
+E Risque & divers & espérance, \ac{VEIP}, arbre de décision \\
+F Cas limites & divers & robustesse du code et règles de validation \\
+G Désaccord & $4 \times 4$ & intérêt de l'agrégation \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Le jeu~G illustre l'intérêt de l'agrégation~: les cinq méthodes désignent
+quatre gagnants différents (Figure~\ref{fig:desaccord}). La carte de chaleur
+des rangs et le niveau de consensus, de 40\,\%, signalent au décideur qu'aucune
+alternative ne s'impose et qu'une analyse de sensibilité est nécessaire.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/15_desaccord.png}
+\caption{Jeu G~: les méthodes divergent, l'agrégation tranche}
+\label{fig:desaccord}
+\end{figure}
+
+\section{Étude de cas~: choix d'un fournisseur}
+
+Une entreprise industrielle doit choisir son fournisseur principal de pièces
+usinées parmi cinq candidats, évalués sur six critères~: prix unitaire
+(0,25), qualité (0,20), délai de livraison (0,15), fiabilité (0,15), service
+après-vente (0,10) et engagement \ac{RSE} (0,15). Les deux derniers critères
+sont qualitatifs. Les données sont fictives.
+
+\paragraph{Classements.} Le Tableau~\ref{tab:cas} donne les classements des
+cinq méthodes. Le fournisseur~C est premier pour \ac{SAW}, ELECTRE~II (à
+égalité avec E) et PROMETHEE~II~; le fournisseur~E pour \ac{TOPSIS} et
+\ac{AHP}. Le classement agrégé retient C, devant E, A, B et D.
+
+\begin{table}[htbp]
+\centering
+\caption{Classements de l'étude de cas (le signe = indique un ex aequo)}
+\label{tab:cas}
+\begin{tabular}{@{}l l@{}}
+\toprule
+\textbf{Méthode} & \textbf{Classement} \\
+\midrule
+SAW & C, E, A, B, D \\
+TOPSIS & E, C, A, B, D \\
+AHP & E, C, A, B, D \\
+ELECTRE~II & C = E, D, A = B \\
+PROMETHEE~II & C, A, E, B, D \\
+\midrule
+\textbf{Agrégé} & \textbf{C}, E, A, B, D \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Comparaison.} L'écran Comparaison (Figure~\ref{fig:comparaison})
+montre que \ac{TOPSIS} et \ac{AHP} produisent des classements identiques, alors
+qu'ELECTRE~II s'en écarte~: il remonte le fournisseur~D, très mauvais sur un
+seul critère mais que personne ne surclasse, conformément à la logique non
+compensatoire du surclassement. Le niveau de consensus est de 60\,\% (trois
+méthodes sur cinq placent C premier).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/09_comparaison.png}
+\caption{Étude de cas~: classement agrégé et carte de chaleur des rangs}
+\label{fig:comparaison}
+\end{figure}
+
+\paragraph{Sensibilité et robustesse.} Le fournisseur~C reste premier selon
+\ac{SAW} tant que le poids du prix unitaire est compris entre 0 et 0,3, son
+poids actuel étant de 0,25 (Figure~\ref{fig:sensibilite})~: au-delà de ce
+poids critique, le fournisseur le moins cher prend la tête. Sur 1\,000 tirages
+de poids proches des poids saisis, C est premier dans 71,1\,\% des cas et E
+dans 28,9\,\%.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/10_sensibilite.png}
+\caption{Étude de cas~: sensibilité au poids du prix et robustesse}
+\label{fig:sensibilite}
+\end{figure}
+
+\paragraph{Recommandation.} DeciCore recommande le fournisseur~C, avec une
+décision qualifiée de modérément robuste~: il signale comme réserve que le
+fournisseur~E le suit de près et que la recommandation bascule si le poids du
+prix dépasse 0,3. Le rapport exporté en PDF reprend ces éléments, les données
+et les résultats de chaque méthode.
+
+\section{Conclusion}
+
+DeciCore reproduit les résultats publiés disponibles, traite tous les jeux du
+cahier des charges sans modification du code et accompagne sa recommandation
+des réserves qui permettent au décideur de la discuter.
+
+% ============================================================
+\chapter*{Conclusion générale}
+\addcontentsline{toc}{chapter}{Conclusion générale}
+\markboth{Conclusion générale}{}
+
+Ce travail a abouti à DeciCore, un logiciel générique d'aide à la décision
+multicritère qui couvre l'ensemble des exigences du cahier des charges~: la
+modélisation du problème, la validation des données, cinq méthodes
+multicritères, la décision dans l'incertitude et dans le risque,
+l'agrégation des classements, l'analyse de sensibilité et de robustesse, et
+la production d'une recommandation exportable. Les critères d'acceptation
+sont atteints~: le scénario de démonstration s'exécute de bout en bout, les
+problèmes obligatoires sont traités sans modification du code, les résultats
+publiés sont reproduits, les quatorze règles de validation sont détectées, le
+cœur s'utilise sans interface graphique et sa couverture atteint 97,6\,\%.
+
+Le principal enseignement est que la divergence des méthodes n'est pas un
+défaut à masquer mais une information pour le décideur~: l'agrégation, le
+niveau de consensus et l'analyse de robustesse lui permettent de savoir si sa
+recommandation est solide ou fragile.
+
+\paragraph{Limites.} La validation d'ELECTRE~II repose sur une seule
+configuration publiée, et le jeu des ordinateurs portables ne compte que
+quatre modèles, faute de prix publics accessibles chez les autres
+constructeurs. La traduction arabe couvre les libellés de l'interface mais
+pas encore le rapport.
+
+\paragraph{Perspectives.} Le cœur de calcul sera réutilisé dans notre
+\ac{PFE} pour analyser des données hétérogènes issues de plusieurs sources.
+Les extensions envisagées sont la logique floue pour les évaluations
+imprécises, la décision de groupe, de nouvelles méthodes (VIKOR, ELECTRE~III)
+ajoutées par le registre, et la collecte automatique des données.
+
+\cleardoublepage
+
+% ============================================================
+\addcontentsline{toc}{chapter}{Bibliographie}
+\begin{thebibliography}{99}
+
+\bibitem{brans1985}
+Jean-Pierre Brans, Philippe Vincke.
+\og A preference ranking organisation method (The PROMETHEE method for
+multiple criteria decision-making) \fg{}.
+\textit{Management Science}, 31(6), 647--656, 1985.
+
+\bibitem{huang2005}
+Wen-Chih Huang, Chien-Hua Chen.
+\og Using the ELECTRE II method to apply and analyze the differentiation
+theory \fg{}.
+\textit{Proceedings of the Eastern Asia Society for Transportation Studies},
+vol.~5, 2005.
+
+\bibitem{hwang1981}
+Ching-Lai Hwang, Kwangsun Yoon.
+\textit{Multiple Attribute Decision Making: Methods and Applications}.
+Springer, 1981.
+
+\bibitem{menon2022}
+R.~Rajesh Menon, V.~Ravi.
+\og Using AHP-TOPSIS methodologies in the selection of sustainable suppliers
+in an electronics supply chain \fg{}.
+\textit{Cleaner Materials}, 5, 100130, 2022.
+
+\bibitem{roy1985}
+Bernard Roy.
+\textit{Méthodologie multicritère d'aide à la décision}.
+Economica, 1985.
+
+\bibitem{saaty1980}
+Thomas L. Saaty.
+\textit{The Analytic Hierarchy Process}.
+McGraw-Hill, 1980.
+
+\end{thebibliography}
+
+\end{document}

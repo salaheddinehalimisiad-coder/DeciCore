@@ -1,0 +1,236 @@
+{
+  "format": "decicore-problem",
+  "version": 1,
+  "problem": {
+    "name": "A2 · Achat de roulements SKF 6205-2RSH (offres relevées)",
+    "description": "Huit distributeurs en ligne proposant le même roulement rigide à billes SKF 6205-2RSH (25 × 52 × 15 mm). Prix HT unitaire et informations affichées sur la fiche produit le 22/11/2026 ; une information absente de la fiche est notée comme telle. Le Bon Roulement et Roulements Courroies partagent la même référence catalogue (même groupe probable) : ils sont gardés comme deux offres distinctes.\n\nSource : fiches produit de huit distributeurs en ligne (prix HT, délai, stock, avis, retours, franco, conformité) relevées le 22/11/2026.\nLien : https://www.123roulement.com/roulement-palier/roulement-bille/simple-rangee/6205-2rsh-c3-skf\nConsulté le 22/11/2026.\nRemarque : autres sources : https://roultech.fr/produit/6205-2rsh-skf-roulement-rigide-a-billes ; https://www.partbase.com/fr/products/skf-6205-2rsh-c3gjn ; https://fr.rubix.com/fr/roulements-rigides-a-billes/p-G1321009952 ; https://sdn-distrib.com/roulement-a-billes/roulement-a-billes-skf-6205-2rsh-c3.html ; https://fr.rs-online.com/web/p/roulements-a-billes/6671197 ; https://www.lebonroulement.com/tous-les-roulements-a-billes/56795-roulement-a-billes-6205-2rsh-skf-7316571820279.html ; https://www.roulements-courroies.com/roulement-a-une-rangee-de-billes/56795-roulement-rigide-1-rangee-de-billes-skf-ref-6205-2rsh-25x52x15-7316571820279.html",
+    "decision_maker": "EOC Halimi Mohamed Salah Eddine",
+    "created_at": "2026-11-22",
+    "kind": "MULTICRITERIA"
+  },
+  "alternatives": [
+    {
+      "id": "D1",
+      "name": "123Roulement",
+      "description": ""
+    },
+    {
+      "id": "D2",
+      "name": "Roultech",
+      "description": ""
+    },
+    {
+      "id": "D3",
+      "name": "Partbase",
+      "description": ""
+    },
+    {
+      "id": "D4",
+      "name": "Rubix",
+      "description": ""
+    },
+    {
+      "id": "D5",
+      "name": "SDN Distrib",
+      "description": ""
+    },
+    {
+      "id": "D6",
+      "name": "RS Components",
+      "description": ""
+    },
+    {
+      "id": "D7",
+      "name": "Le Bon Roulement",
+      "description": ""
+    },
+    {
+      "id": "D8",
+      "name": "Roulements Courroies",
+      "description": ""
+    }
+  ],
+  "criteria": [
+    {
+      "id": "PRIX",
+      "name": "Prix unitaire HT",
+      "direction": "MIN",
+      "weight": 0.3,
+      "unit": "€",
+      "scale": null,
+      "preference_type": 1,
+      "q": 0.0,
+      "p": 0.0,
+      "s": 0.0
+    },
+    {
+      "id": "DELAI",
+      "name": "Délai d'expédition annoncé",
+      "direction": "MAX",
+      "weight": 0.15,
+      "unit": "",
+      "scale": {
+        "Non annoncé": 1,
+        "Sous 48 h": 2,
+        "Sous 24 h": 3
+      },
+      "preference_type": 1,
+      "q": 0.0,
+      "p": 0.0,
+      "s": 0.0
+    },
+    {
+      "id": "STOCK",
+      "name": "Stock affiché",
+      "direction": "MAX",
+      "weight": 0.1,
+      "unit": "",
+      "scale": {
+        "En stock, quantité non affichée": 1,
+        "50 pièces ou plus": 2,
+        "500 pièces ou plus": 3
+      },
+      "preference_type": 1,
+      "q": 0.0,
+      "p": 0.0,
+      "s": 0.0
+    },
+    {
+      "id": "AVIS",
+      "name": "Avis clients vérifiables",
+      "direction": "MAX",
+      "weight": 0.15,
+      "unit": "",
+      "scale": {
+        "Aucun avis publié": 1,
+        "Moins de 50 avis": 2,
+        "50 avis ou plus": 3
+      },
+      "preference_type": 1,
+      "q": 0.0,
+      "p": 0.0,
+      "s": 0.0
+    },
+    {
+      "id": "RETOUR",
+      "name": "Politique de retour affichée",
+      "direction": "MAX",
+      "weight": 0.05,
+      "unit": "",
+      "scale": {
+        "Non affichée": 1,
+        "Remboursement sous 14 jours": 2
+      },
+      "preference_type": 1,
+      "q": 0.0,
+      "p": 0.0,
+      "s": 0.0
+    },
+    {
+      "id": "FRANCO",
+      "name": "Franco de port",
+      "direction": "MAX",
+      "weight": 0.1,
+      "unit": "",
+      "scale": {
+        "Non affiché": 1,
+        "Franco dès 100 € ou plus": 2,
+        "Franco sous 100 €": 3
+      },
+      "preference_type": 1,
+      "q": 0.0,
+      "p": 0.0,
+      "s": 0.0
+    },
+    {
+      "id": "RSE",
+      "name": "Conformité / traçabilité (RSE)",
+      "direction": "MAX",
+      "weight": 0.15,
+      "unit": "",
+      "scale": {
+        "Aucune information": 1,
+        "Une mention de conformité ou d'origine": 2
+      },
+      "preference_type": 1,
+      "q": 0.0,
+      "p": 0.0,
+      "s": 0.0
+    }
+  ],
+  "matrix": [
+    [
+      5.73,
+      1.0,
+      2.0,
+      3.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    [
+      3.32,
+      1.0,
+      3.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    [
+      4.95,
+      2.0,
+      2.0,
+      1.0,
+      1.0,
+      1.0,
+      2.0
+    ],
+    [
+      9.19,
+      2.0,
+      1.0,
+      1.0,
+      1.0,
+      2.0,
+      1.0
+    ],
+    [
+      4.73,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      2.0,
+      1.0
+    ],
+    [
+      8.43,
+      3.0,
+      3.0,
+      1.0,
+      1.0,
+      3.0,
+      2.0
+    ],
+    [
+      5.41,
+      3.0,
+      1.0,
+      2.0,
+      2.0,
+      3.0,
+      1.0
+    ],
+    [
+      5.41,
+      3.0,
+      1.0,
+      2.0,
+      2.0,
+      1.0,
+      1.0
+    ]
+  ],
+  "settings": null
+}

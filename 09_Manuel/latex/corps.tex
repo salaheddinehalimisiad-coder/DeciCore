@@ -263,16 +263,36 @@ personnel de l'utilisateur, par exemple
 
 \section{Organisation de la fenêtre principale}
 
+Au lancement, DeciCore affiche l'écran d'Accueil (Figure~\ref{fig:accueil})~:
+il propose de créer un problème multicritère, dans l'incertitude ou dans le
+risque, d'ouvrir un problème enregistré, d'importer un fichier Excel, CSV ou
+JSON, ou de charger l'un des jeux de tests A, B et C du cahier des charges.
+Il liste aussi les problèmes récents de la base et les méthodes disponibles.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/00_accueil.png}
+\caption{Écran d'Accueil}
+\label{fig:accueil}
+\end{figure}
+
 La fenêtre principale, présentée à la Figure~\ref{fig:fenetre}, est organisée
-en cinq zones. En haut se trouvent la barre de menus et la barre d'outils,
-qui donnent accès aux commandes générales~: créer, ouvrir et enregistrer un
-problème, annuler ou rétablir une modification, vérifier les données et
-lancer les méthodes. À gauche, l'explorateur rappelle le nom du problème
-ouvert et liste les douze écrans~; un clic sur l'un d'eux l'affiche. Au
-centre, les onglets présentent les mêmes douze écrans, dans le même ordre.
-En bas, la barre d'état indique en permanence le nombre d'alternatives, de
-critères, d'erreurs et d'avertissements, et affiche brièvement les messages,
-comme le refus d'un nom déjà utilisé.
+en six zones. En haut, la barre de menus et la barre d'outils donnent accès
+aux commandes générales~: créer, ouvrir et enregistrer, annuler et rétablir,
+importer, vérifier les données, lancer les méthodes (bouton principal) et
+exporter le rapport. À gauche, une barre d'activité ouvre trois panneaux~:
+l'explorateur des étapes, les problèmes enregistrés dans la base et
+l'historique des calculs du problème ouvert. L'explorateur reprend les huit
+étapes du cahier des charges et signale par une icône l'état de chacune~:
+cercle gris pour une étape à faire, coche verte pour une étape valide,
+triangle orange pour une étape à vérifier et croix rouge pour une erreur.
+Un compteur rappelle le nombre d'alternatives, de critères ou la taille de
+la matrice. Au centre s'affiche l'écran choisi. À droite, le panneau
+d'information (touche \texttt{F9}) résume le classement agrégé, l'accord
+entre méthodes et les paramètres, et liste l'historique des modifications~:
+un clic sur une ligne ramène le problème à cet état. En bas, la barre d'état
+indique la base utilisée, le nombre d'alternatives, de critères, d'erreurs
+et d'avertissements, la normalisation active et la langue.
 
 \begin{figure}[htbp]
 \centering
@@ -300,18 +320,25 @@ récapitule les commandes des menus et leurs raccourcis clavier.
 Fichier & Ctrl+N & Nouveau problème \\
  & Ctrl+O & Ouvrir un problème enregistré dans la base \\
  & Ctrl+S & Enregistrer le problème et ses réglages \\
+ & Ctrl+D & Dupliquer le problème ouvert \\
  & --- & Exemples~: jeux publiés, offres réelles, exemples pédagogiques \\
- & Ctrl+I & Importer un problème depuis un classeur Excel \\
- & --- & Enregistrer un modèle Excel prêt à remplir \\
+ & Ctrl+I & Importer un problème depuis Excel, CSV ou JSON \\
+ & --- & Exporter le problème en JSON \\
+ & --- & Modèles à remplir~: Excel ou CSV \\
  & Ctrl+P & Exporter le rapport en PDF \\
  & Ctrl+E & Exporter le problème et les résultats en Excel \\
+ & --- & Exporter les résultats en JSON (traçabilité) \\
  & Ctrl+Q & Quitter \\
 Édition & Ctrl+Z & Annuler la dernière modification \\
  & Ctrl+Y, Ctrl+Maj+Z & Rétablir la modification annulée \\
 Analyse & F7 & Vérifier les données \\
  & F5 & Lancer les méthodes \\
-Affichage & F11 & Basculer en plein écran \\
-Aide & --- & À propos de DeciCore \\
+Affichage & Ctrl+0 à Ctrl+9 & Aller à une étape (0~: Accueil) \\
+ & F9 & Afficher ou masquer le panneau d'information \\
+ & F11 & Basculer en plein écran \\
+ & --- & Langue~: français ou arabe (de droite à gauche) \\
+Aide & F1 & Raccourcis clavier \\
+ & --- & À propos de DeciCore \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -363,8 +390,8 @@ le nom du problème ou sa date, conservent en revanche les résultats.
 \section{Conclusion}
 
 L'installation de DeciCore se fait en trois commandes, et son lancement par
-un simple double clic. La fenêtre principale est organisée autour de douze
-écrans qui suivent le déroulement d'une étude, de la description du problème
+un simple double clic. La fenêtre principale est organisée autour d'un écran
+d'Accueil et de douze écrans qui suivent le déroulement d'une étude, de la description du problème
 jusqu'au rapport. Le chapitre suivant décrit chacun de ces écrans.
 
 % ============================================================
@@ -374,7 +401,8 @@ jusqu'au rapport. Le chapitre suivant décrit chacun de ces écrans.
 
 \section{Introduction}
 
-Ce chapitre décrit les douze écrans de DeciCore dans l'ordre des onglets.
+Ce chapitre décrit les douze écrans de DeciCore dans l'ordre de
+l'explorateur, puis l'import de fichiers, la langue et l'accessibilité.
 Les captures ont été réalisées sur des jeux d'exemple livrés avec le
 logiciel~: le choix d'un fournisseur de pièces usinées pour les écrans
 multicritères, le projet immobilier de la Pittsburgh Development Corporation
@@ -473,6 +501,21 @@ la matrice à partir des poids déjà saisis, ce qui fournit un point de départ
 cohérent~; \og Revenir aux poids saisis \fg{} abandonne la pondération
 \ac{AHP}.
 
+Le bouton \og Poids par entropie \fg{} calcule enfin des poids objectifs à
+partir de la matrice de décision, par l'entropie de Shannon~: plus un critère
+disperse les alternatives, plus il pèse, et un critère constant reçoit un
+poids nul. La Figure~\ref{fig:entropie} montre le détail du calcul~: entropie
+$e_j$, diversité $d_j = 1 - e_j$ et poids $w_j = d_j / \sum d_j$. Le calcul se
+fait sur les valeurs brutes, qui doivent être positives ou nulles~; il peut
+être annulé par Ctrl+Z.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/05b_entropie.png}
+\caption{Écran Pondération~: poids obtenus par l'entropie de Shannon}
+\label{fig:entropie}
+\end{figure}
+
 \section{Écran Matrice}
 
 L'écran Matrice, présenté à la Figure~\ref{fig:matrice}, contient la matrice
@@ -547,20 +590,36 @@ la cause.
 
 Le tableau de gauche donne le rang de chaque alternative selon chaque
 méthode, le rang 1 désignant la meilleure, ainsi que le rang moyen~; les
-cellules les plus foncées correspondent aux meilleurs rangs. Le graphique de
-droite présente les scores de la dernière méthode calculée. La zone
+cellules les plus foncées correspondent aux meilleurs rangs. À droite,
+l'onglet \og Scores \fg{} présente les scores de la méthode choisie dans la
+liste \og Méthode affichée \fg{}, et l'onglet \og Profils (radar) \fg{}
+(Figure~\ref{fig:radar}) superpose le profil normalisé de chaque alternative,
+la mieux classée en trait épais~: 1 correspond à la meilleure valeur du
+critère et 0 à la moins bonne. La zone
 \og Étapes de calcul \fg{} permet enfin de consulter, pour chaque méthode,
 les tableaux intermédiaires~: matrice normalisée, distances à l'idéal,
 concordances et discordances, ou flux de PROMETHEE. Cette transparence permet
-de vérifier un calcul à la main.
+de vérifier un calcul à la main. La console \og Sortie \fg{}, en bas de
+l'écran, journalise le dernier calcul~: validation, durée de chaque méthode
+et alternative qu'elle place première, puis agrégation.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/08b_radar.png}
+\caption{Écran Résultats~: radar des profils normalisés}
+\label{fig:radar}
+\end{figure}
 
 \section{Écran Comparaison}
 
 L'écran Comparaison, présenté à la Figure~\ref{fig:comparaison}, rassemble
 les classements des différentes méthodes en un classement agrégé. Celui-ci
 est établi par le rang moyen, départagé par la règle de Borda puis par celle
-de Copeland. La recommandation, affichée en tête d'écran, nomme
-l'alternative retenue et les méthodes qui la placent en première position.
+de Copeland (vote majoritaire). La colonne \og 1ers rangs \fg{} donne le vote
+du premier rang~: le nombre de méthodes qui placent l'alternative en tête. La
+recommandation, affichée en tête d'écran, nomme l'alternative retenue, les
+méthodes qui la placent première et le niveau de consensus, c'est-à-dire la
+part de ces méthodes~: 60\,\% dans l'exemple (3 méthodes sur 5).
 
 \begin{figure}[htbp]
 \centering
@@ -569,8 +628,10 @@ l'alternative retenue et les méthodes qui la placent en première position.
 \label{fig:comparaison}
 \end{figure}
 
-Le tableau inférieur mesure l'accord entre chaque paire de méthodes par le
-coefficient $\tau$ de Kendall, qui vaut 1 lorsque deux classements sont
+Trois onglets complètent l'écran~: la carte de chaleur des rangs, où chaque
+case est d'autant plus foncée que le rang est bon, et l'accord entre chaque
+paire de méthodes mesuré par le coefficient $\tau$ de Kendall et par le
+coefficient $\rho$ de Spearman, qui valent 1 lorsque deux classements sont
 identiques. Un accord faible n'est pas une erreur~: les méthodes ne
 modélisent pas la préférence de la même façon. Dans l'exemple, ELECTRE~II
 place le fournisseur~D troisième alors que les autres méthodes le placent
@@ -581,8 +642,10 @@ méthodes.
 
 L'écran Sensibilité, présenté à la Figure~\ref{fig:sensibilite}, mesure la
 solidité du classement face à une variation des poids. La partie supérieure
-fait varier le poids d'un critère de 0 à 1, les autres poids conservant
-leurs proportions, et trace l'évolution des rangs. Le logiciel indique
+fait varier le poids d'un critère, les autres poids conservant leurs
+proportions, et trace l'évolution des rangs. La liste \og Variation \fg{}
+choisit l'étendue explorée~: toute la plage de 0 à 1, ou une variation de
+$\pm 10$ à $\pm 50$\,\% autour du poids actuel. Le logiciel indique
 l'intervalle sur lequel la meilleure alternative reste première~: dans
 l'exemple, le fournisseur~C reste premier selon \ac{SAW} tant que le poids du
 prix unitaire reste compris entre 0 et 0,3, son poids actuel étant de 0,25.
@@ -600,7 +663,11 @@ chaque alternative la proportion de tirages dans lesquels elle occupe
 chaque rang. Sur 1\,000~tirages autour des poids saisis, le fournisseur~C est
 premier dans 71,1\,\% des cas et le fournisseur~E dans 28,9\,\%~: la
 recommandation est donc robuste, mais le fournisseur~E reste un concurrent
-sérieux.
+sérieux. Le logiciel affiche cette proportion comme \emph{indice de
+stabilité}, ainsi que le \emph{poids critique}~: le poids d'un critère, le
+plus proche du poids actuel, qui ferait changer la première place (0,3 pour
+le prix unitaire dans l'exemple). Les tirages s'exécutent dans un fil de
+calcul séparé~: la fenêtre reste utilisable pendant le calcul.
 
 \section{Écran Incertitude}
 
@@ -677,11 +744,59 @@ Le bouton \og Exporter en PDF \fg{} enregistre le rapport sous forme de
 document imprimable, et le bouton \og Exporter en Excel \fg{} produit un
 classeur contenant les données du problème et une feuille par résultat. Ce
 classeur peut être relu par DeciCore~: il constitue donc aussi un moyen
-d'échanger un problème complet.
+d'échanger un problème complet. Le bouton \og Exporter en JSON \fg{}
+enregistre enfin les résultats sous une forme lisible par un autre programme~:
+pour chaque méthode, ses paramètres, les poids utilisés et la date du calcul,
+puis l'agrégation et la recommandation.
+
+\section{Import et échange de fichiers}
+
+La commande Fichier, Importer (Ctrl+I) accepte trois formats. Un classeur
+Excel au format de l'export de DeciCore, ou rempli à partir du modèle
+Excel~; un fichier JSON enregistré par la commande \og Exporter le problème en
+JSON \fg{}, qui conserve aussi les réglages des méthodes~; un fichier CSV, dont
+la première ligne nomme les critères et les lignes suivantes les
+alternatives. Le Listing~\ref{lst:csv} en donne un exemple~: les lignes
+facultatives \texttt{\#sens}, \texttt{\#poids} et \texttt{\#unité} fixent le
+sens, le poids et l'unité de chaque critère. Toutes les erreurs d'un fichier
+sont signalées en une seule fois, avec leur ligne et leur colonne, sans
+modifier le problème ouvert.
+
+\begin{lstlisting}[caption={Exemple de fichier CSV importable}, label={lst:csv}]
+Alternative;Prix;Qualité;Délai
+#sens;min;max;min
+#poids;0,4;0,35;0,25
+#unité;DA;/5;jours
+Fournisseur A;1200;4;10
+Fournisseur B;1100;3;14
+\end{lstlisting}
+
+\section{Langue, accessibilité et clavier}
+
+Le menu Affichage, Langue bascule l'interface en arabe~: la fenêtre passe en
+lecture de droite à gauche, en miroir (Figure~\ref{fig:arabe}). Les libellés
+sont externalisés dans un fichier par langue (\texttt{i18n/ar.json})~: ajouter
+une langue ne demande aucune modification des écrans. Les contenus calculés,
+comme les noms des alternatives ou le rapport, restent dans la langue de
+saisie.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/14_arabe.png}
+\caption{Interface en arabe, de droite à gauche}
+\label{fig:arabe}
+\end{figure}
+
+Toute l'application se pilote au clavier~: chaque bouton porte une lettre
+soulignée (Alt suivi de cette lettre), les touches Ctrl+0 à Ctrl+9 changent
+d'étape, F5 lance les calculs et F7 vérifie les données~; la touche F1
+rappelle la liste des raccourcis. Chaque contrôle possède un nom lu par les
+lecteurs d'écran, et les graphiques décrivent leur contenu en texte dans leur
+infobulle.
 
 \section{Conclusion}
 
-Les douze écrans couvrent l'ensemble d'une étude~: la description du
+L'Accueil et les douze écrans couvrent l'ensemble d'une étude~: la description du
 problème et la saisie des données, leur vérification, le calcul, l'analyse
 des résultats et la production du rapport. Le chapitre suivant les
 enchaîne dans un scénario de démonstration complet.

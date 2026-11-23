@@ -1,0 +1,40 @@
+<section id="robustesse" data-transition="fade">
+<p class="hd-num">3</p>
+<div class="hd-bar"></div>
+<h2 class="hd-title">Étude de cas : robustesse</h2>
+<p class="hd-sub">C reste-t-il premier si les poids bougent ?</p>
+<svg class="a1" viewBox="0 0 1664 740" width="1664" height="740" aria-label="Trois mesures de robustesse : Monte-Carlo 71,1 % pour C, balayage du poids du prix, indice 0,669">
+<g font-family="Fira Sans, sans-serif">
+<g>
+<text x="0" y="34" font-size="32" font-weight="700" fill="#212d74">① Monte-Carlo : 1 000 tirages de poids (loi de Dirichlet)</text>
+<rect x="0" y="60" width="1183" height="96" fill="#212d74"/>
+<rect x="1183" y="60" width="481" height="96" fill="#0070c0"/>
+<text x="36" y="122" font-size="44" font-weight="700" fill="#ffffff">C premier — 71,1 %</text>
+<text x="1215" y="122" font-size="40" font-weight="700" fill="#ffffff">E — 28,9 %</text>
+</g>
+<g transform="translate(0,40)">
+<text x="0" y="218" font-size="32" font-weight="700" fill="#212d74">② Balayage du poids du critère « prix »</text>
+<rect x="0" y="290" width="499" height="80" fill="#bdd7ee" stroke="#2f5597" stroke-width="2"/>
+<rect x="499" y="290" width="1165" height="80" fill="#f5f7fc" stroke="#d9e3f3" stroke-width="2"/>
+<text x="24" y="342" font-size="30" font-weight="700" fill="#000000">C en tête</text>
+<text x="540" y="342" font-size="30" fill="#3b4677">au-delà de 0,30 : le gagnant peut changer (poids critique)</text>
+<line x1="416" y1="282" x2="416" y2="392" stroke="#ff0000" stroke-width="6"/>
+<text x="300" y="274" font-size="28" font-weight="700" fill="#ff0000">poids actuel 0,25</text>
+<g font-size="26" fill="#3b4677" text-anchor="middle">
+<text x="8" y="414" text-anchor="start">0</text><text x="499" y="414">0,30</text><text x="832" y="414">0,50</text><text x="1248" y="414">0,75</text><text x="1656" y="414" text-anchor="end">1</text>
+</g>
+</g>
+<g transform="translate(0,90)">
+<text x="0" y="500" font-size="32" font-weight="700" fill="#212d74">③ Indice de robustesse de la recommandation</text>
+<rect x="0" y="530" width="1664" height="84" rx="42" fill="#d9e3f3"/>
+<rect x="0" y="530" width="1113" height="84" rx="42" fill="#212d74"/>
+<text x="1080" y="586" font-size="44" font-weight="700" fill="#ffffff" text-anchor="end">0,669</text>
+<text x="1150" y="586" font-size="36" font-weight="700" fill="#000000">modérément robuste</text>
+</g>
+</g>
+</svg>
+<p class="foot">DeciCore · Soutenance MOAD · EMP 2025-2026 · Recommandation : C, avec E comme alternative sérieuse</p>
+<svg class="pg-tab" viewBox="0 0 96 68" aria-label="Onglet de page"><path d="M30 1H95V67H1V30Z" fill="#d9e3f3" stroke="#2f528f" stroke-width="2"/></svg>
+<p class="pg-num">13</p>
+<aside>Trois mesures. (1) Monte-Carlo : on tire 1 000 vecteurs de poids autour des poids actuels (loi de Dirichlet) ; C gagne 71 % des tirages, E le reste. (2) Le balayage du poids du prix montre que C reste premier de 0 à 0,30 ; le poids actuel, 0,25, est proche de cette limite : c'est un poids critique à surveiller. (3) L'indice de robustesse vaut 0,669. Recommandation finale : C, modérément robuste, avec E comme alternative sérieuse. (≈ 1 min 30)</aside>
+</section>

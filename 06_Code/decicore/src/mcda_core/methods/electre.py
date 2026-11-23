@@ -63,6 +63,27 @@ def distill(strong: BoolArray, weak: BoolArray, descending: bool) -> list[int]:
     return classes
 
 
+def outranking_relations(
+    concordance: FloatArray, discordance: FloatArray, params: dict[str, float]
+) -> tuple[BoolArray, BoolArray]:
+    """Surclassements fort et faible à partir des indices C(a,b) et D(a,b) et des seuils."""
+    c, d, p = concordance, discordance, params
+    dominant = c >= c.T
+    np.fill_diagonal(dominant, False)
+    strong = dominant & (
+        ((c >= p["c_plus"]) & (d <= p["d_loose"])) | ((c >= p["c_zero"]) & (d <= p["d_strict"]))
+    )
+    weak = dominant & (c >= p["c_minus"]) & (d <= p["d_loose"])
+    return strong, weak
+
+
+def preorders(strong: BoolArray, weak: BoolArray) -> tuple[FloatArray, FloatArray, FloatArray]:
+    """Préordres descendant (V′) et ascendant (V″), et leur moyenne (rang final)."""
+    down = np.array(distill(strong, weak, descending=True), dtype=float)
+    up = np.array(distill(strong, weak, descending=False), dtype=float)
+    return down, up, (down + up) / 2
+
+
 @MethodRegistry.register
 class ELECTRE2(MCDAMethod):
     name = "ELECTRE II"
@@ -79,17 +100,9 @@ class ELECTRE2(MCDAMethod):
     def _compute(
         self, matrix: FloatArray, weights: FloatArray, directions: Sequence[Direction]
     ) -> tuple[FloatArray, dict[str, Any]]:
-        p = self.params
         c, d = concordance_discordance(matrix, weights, directions)
-        dominant = c >= c.T
-        np.fill_diagonal(dominant, False)
-        strong = dominant & (
-            ((c >= p["c_plus"]) & (d <= p["d_loose"])) | ((c >= p["c_zero"]) & (d <= p["d_strict"]))
-        )
-        weak = dominant & (c >= p["c_minus"]) & (d <= p["d_loose"])
-        down = np.array(distill(strong, weak, descending=True), dtype=float)
-        up = np.array(distill(strong, weak, descending=False), dtype=float)
-        mean_rank = (down + up) / 2
+        strong, weak = outranking_relations(c, d, self.params)
+        down, up, mean_rank = preorders(strong, weak)
         steps = {
             "concordance C(a,b)": c,
             "discordance D(a,b)": d,

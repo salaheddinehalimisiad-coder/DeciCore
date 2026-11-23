@@ -2,8 +2,13 @@
 
 from __future__ import annotations
 
+import copy
 import pickle
 import tempfile
+import time
+import uuid
+from datetime import datetime
+from enum import StrEnum
 from pathlib import Path
 
 import numpy as np
@@ -15,7 +20,9 @@ from mcda_app.export import svg_to_png
 from mcda_core.aggregation import Consensus, consensus
 from mcda_core.io import ProblemSettings, SqliteRepository
 from mcda_core.io.catalog import BY_KEY, BY_TITLE, Dataset
+from mcda_core.io.csv_import import read_csv
 from mcda_core.io.excel_import import read_workbook
+from mcda_core.io.json_io import export_results_json, load_problem_json, save_problem_json
 from mcda_core.methods import MCDAMethod, MethodRegistry, MethodResult
 from mcda_core.methods.ahp import PRIORITY_METHODS, check_pairwise, priorities
 from mcda_core.methods.electre import DEFAULTS as ELECTRE_DEFAULTS
@@ -26,14 +33,40 @@ from mcda_core.recommendation.report import ReportData
 from mcda_core.risk import Node, evaluate
 from mcda_core.risk.diagram import tree_svg
 from mcda_core.sensitivity import (
+    CriticalWeight,
     DecisionInputs,
     RobustnessResult,
     SweepResult,
+    critical_weights,
     monte_carlo,
     weight_sweep,
 )
 from mcda_core.uncertainty import UncertaintyReport, analyse
 from mcda_core.validation import ValidationReport, Validator
+from mcda_core.weighting import EntropyWeights, entropy_weights
+
+
+class StepState(StrEnum):
+    """État d'une étape dans la barre de navigation (§ 11 du cahier des charges)."""
+
+    TODO = "à faire"
+    VALID = "valide"
+    WARNING = "à vérifier"
+    ERROR = "erreur"
+
+
+# règles de validation qui concernent chaque étape (V-01 et V-02 : selon la cible de l'erreur)
+STEP_RULES = {
+    "alternatives": {"V-01", "V-02"},
+    "criteria": {"V-01", "V-02", "V-07"},
+    "weighting": {"V-05", "V-06", "V-10"},
+    "matrix": {"V-03", "V-04", "V-08", "V-09", "V-13", "V-14"},
+    "parameters": {"V-11"},
+}
+
+IMPORT_FORMATS = (
+    "Problèmes (*.xlsx *.csv *.json);;Classeur Excel (*.xlsx);;CSV (*.csv);;JSON (*.json)"
+)
 
 FIELD_LABELS = {
     "name": "nom",
@@ -74,14 +107,18 @@ class ProjectController(QObject):
         self.uncertainty: UncertaintyReport | None = None
         self.tree: Node | None = None
         self.report = ValidationReport()
+        self.run_log: list[tuple[str, str, str]] = []  # (heure, niveau, texte) du dernier calcul
+        self.last_run: datetime | None = None
+        self.report_generated = False
         self.dirty = False
         self.undo_stack = QUndoStack(self)
         self.history_depth = 0  # > 0 pendant une modification ou une restauration
         self.undo_stack.cleanChanged.connect(self._clean_changed)
 
     # ---------- cycle de vie
-    def new_problem(self) -> None:
-        self._replace(Problem(name="Nouveau problème"), ProblemSettings())
+    def new_problem(self, kind: ProblemKind = ProblemKind.MULTICRITERIA) -> None:
+        """Problème vide du type choisi (multicritère, incertitude ou risque)."""
+        self._replace(Problem(name="Nouveau problème", kind=kind), ProblemSettings())
 
     def load_sample(self, name: str = "supplier") -> None:
         """Charge un jeu du catalogue (clé ou titre) avec son arbre et ses réglages AHP."""
@@ -104,6 +141,42 @@ class ProjectController(QObject):
         problem = read_workbook(path)
         self._replace(problem, ProblemSettings())
         self.dirty = True  # pas encore dans la base
+        self.problem_changed.emit()
+
+    def import_file(self, path: str | Path) -> None:
+        """Importe un problème complet depuis Excel, CSV ou JSON selon l'extension (EF-06).
+
+        Lève ExcelImportError ou DataImportError (toutes les erreurs) sans rien changer."""
+        suffix = Path(path).suffix.casefold()
+        if suffix in {".xlsx", ".xlsm"}:
+            self.import_excel(path)
+            return
+        if suffix == ".csv":
+            problem, settings = read_csv(path), ProblemSettings()
+        elif suffix == ".json":
+            problem, loaded = load_problem_json(path)
+            settings = loaded or ProblemSettings()
+        else:
+            raise ValueError(f"Format non pris en charge : {suffix or 'sans extension'}")
+        self._replace(problem, settings)
+        self.dirty = True  # pas encore dans la base
+        self.problem_changed.emit()
+
+    def export_problem_json(self, path: str | Path) -> Path:
+        """Enregistre le problème et ses réglages dans un fichier JSON réimportable."""
+        return save_problem_json(path, self.problem, self.settings())
+
+    def export_results_json(self, path: str | Path) -> Path:
+        """Résultats, agrégation et recommandation au format JSON (EF-23, ENF-10)."""
+        return export_results_json(path, self.report_data())
+
+    def duplicate_problem(self) -> None:
+        """Copie le problème ouvert sous un nouvel identifiant (« … (copie) »), à enregistrer."""
+        copy_ = copy.deepcopy(self.problem)
+        copy_.id = uuid.uuid4().hex
+        copy_.name = f"{self.problem.name} (copie)"
+        self._replace(copy_, copy.deepcopy(self.settings()))
+        self.dirty = True
         self.problem_changed.emit()
 
     def open_problem(self, problem_id: str) -> None:
@@ -351,6 +424,17 @@ class ProjectController(QObject):
                 criterion.weight = criterion.weight / total
             self._changed()
 
+    @undoable("poids par entropie")
+    def apply_entropy_weights(self) -> EntropyWeights:
+        """Remplace les poids par les poids objectifs de l'entropie de Shannon (EF-10)."""
+        result = entropy_weights(self.problem.matrix)  # ValueError si valeur manquante/négative
+        for criterion, w in zip(self.problem.criteria, result.weights, strict=True):
+            criterion.weight = float(w)
+        self.ahp_pairwise = None  # les poids ne viennent plus de la matrice de Saaty
+        self._changed()
+        self.params_changed.emit()
+        return result
+
     # ---------- calcul
     def validate(self) -> ValidationReport:
         self.report = Validator(self.normalization).validate(self.problem)
@@ -362,14 +446,24 @@ class ProjectController(QObject):
             raise ValueError("Des erreurs bloquantes empêchent le calcul.")
         p = self.problem
         self.results, self.method_errors = [], {}
+        self.last_run = datetime.now()
+        stamp = self.last_run.strftime("%H:%M:%S")
+        warnings = sum(1 for i in self.report.issues if i.level.name == "WARNING")
+        self.run_log = [(stamp, "info", f"Validation : 0 erreur bloquante, {warnings} "
+                                        "avertissement(s)")]  # fmt: skip
         for name in names:
+            start = time.perf_counter()
             try:  # une méthode inapplicable n'empêche pas les autres de se calculer
                 result = MethodRegistry.get(name, **self._method_params(name)).solve(
                     p.matrix, p.weights, p.directions, p.alternative_ids
                 )
             except ValueError as error:
                 self.method_errors[name] = str(error)
+                self.run_log.append((stamp, "error", f"{name} : non calculée ({error})"))
                 continue
+            elapsed = (time.perf_counter() - start) * 1000
+            leader = result.order[0]
+            self.run_log.append((stamp, "", f"{name:.<16} {elapsed:6.1f} ms   premier : {leader}"))
             self.results.append(result)
         if not self.results:
             details = " ; ".join(f"{m} : {e}" for m, e in self.method_errors.items())
@@ -378,8 +472,58 @@ class ProjectController(QObject):
             for result in self.results:
                 self.repository.save_run(p, result)
         self.consensus = consensus(self.results) if len(self.results) > 1 else None
+        if self.consensus is not None:
+            c = self.consensus
+            winners = ", ".join(self._alternative_name(w) for w in c.winners)
+            self.run_log.append(
+                (stamp, "ok", f"Agrégation (rang moyen, Borda, Copeland) : {winners} en tête, "
+                              f"consensus {round(c.consensus_level * len(c.methods))}"
+                              f"/{len(c.methods)}")
+            )  # fmt: skip
         self.results_changed.emit(self.results)
         return self.results
+
+    def step_state(self, step: str) -> StepState:  # noqa: PLR0911 — une branche par étape
+        """État d'une étape pour la navigation : à faire, valide, à vérifier ou erreur."""
+        p = self.problem
+        if step == "problem":
+            return StepState.VALID if p.name.strip() else StepState.TODO
+        if step in STEP_RULES:
+            empty = {
+                "alternatives": len(p.alternatives) == 0,
+                "criteria": len(p.criteria) == 0,
+                "weighting": not p.criteria or float(p.weights.sum()) == 0.0,
+                "matrix": not p.alternatives or not p.criteria,
+            }.get(step, False)
+            if empty:
+                return StepState.TODO
+            issues = [i for i in self.report.issues if i.code in STEP_RULES[step]
+                      and self._concerns(step, i)]  # fmt: skip
+            if any(i.level.name == "BLOCKING" for i in issues):
+                return StepState.ERROR
+            if any(i.level.name == "WARNING" for i in issues):
+                return StepState.WARNING
+            return StepState.VALID
+        done = {
+            "results": bool(self.results),
+            "comparison": self.consensus is not None,
+            "uncertainty": self.uncertainty is not None,
+            "tree": self.tree is not None and self.tree.value is not None,
+            "report": self.report_generated,
+        }
+        if step in done:
+            return StepState.VALID if done[step] else StepState.TODO
+        return StepState.TODO  # sensibilité : analyse facultative, jamais « valide » d'office
+
+    @staticmethod
+    def _concerns(step: str, issue: object) -> bool:
+        """V-01 / V-02 portent sur les alternatives ou les critères : on suit leur message."""
+        code = getattr(issue, "code", "")
+        if code not in {"V-01", "V-02"}:
+            return True
+        message = str(getattr(issue, "message", "")).casefold()
+        word = "alternative" if step == "alternatives" else "crit"
+        return word in message
 
     # ---------- paramètres des méthodes
     @undoable("changement de normalisation")
@@ -469,6 +613,7 @@ class ProjectController(QObject):
         )
 
     def report_data(self, logo: Path | None = None, letterhead: bool = True) -> ReportData:
+        self.report_generated = True
         tree = self.tree if self.tree is not None and self.tree.value is not None else None
         image = None
         if tree is not None:
@@ -493,9 +638,19 @@ class ProjectController(QObject):
             raise ValueError("Des erreurs bloquantes empêchent le calcul.")
         return DecisionInputs.from_problem(self.problem)
 
-    def sweep(self, method: str, criterion_index: int) -> SweepResult:
+    def sweep(self, method: str, criterion_index: int, span: float | None = None) -> SweepResult:
+        """Balayage du poids d'un critère : [0, 1] ou ±``span`` autour du poids actuel."""
         data = self._ready()
-        return weight_sweep(self._method(method), data, criterion_index)
+        return weight_sweep(self._method(method), data, criterion_index, span=span)
+
+    def prepare(self, method: str) -> tuple[MCDAMethod, DecisionInputs]:
+        """Valide les données (fil de l'interface) et fige les entrées d'un calcul en arrière-plan.
+
+        Les entrées sont des copies : modifier le problème pendant le calcul ne le perturbe pas."""
+        return self._method(method), self._ready()
+
+    def critical_weights(self, method: str) -> list[CriticalWeight]:
+        return critical_weights(self._method(method), self._ready())
 
     def robustness(
         self, method: str, samples: int, concentration: float | None
@@ -534,6 +689,7 @@ class ProjectController(QObject):
     def _changed(self) -> None:
         """Toute modification des données invalide les résultats (diagramme d'états)."""
         self.dirty = True
+        self.report_generated = False
         if self.results:
             self.results, self.consensus, self.method_errors = [], None, {}
             self.results_changed.emit(self.results)  # les écrans effacent leurs tableaux

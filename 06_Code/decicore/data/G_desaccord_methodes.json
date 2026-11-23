@@ -1,0 +1,110 @@
+{
+  "format": "decicore-problem",
+  "version": 1,
+  "problem": {
+    "name": "G · Choix d'un prestataire de maintenance (désaccord)",
+    "description": "Données construites (notes de 1 à 9) pour que les méthodes ne désignent pas le même gagnant : SAW choisit C, TOPSIS et AHP choisissent B, ELECTRE II choisit A et PROMETHEE II choisit D. L'agrégation des classements et l'analyse de sensibilité servent alors à trancher.\n\nSource : données construites (jeu G du sujet).",
+    "decision_maker": "EOC Halimi Mohamed Salah Eddine",
+    "created_at": "2026-11-22",
+    "kind": "MULTICRITERIA"
+  },
+  "alternatives": [
+    {
+      "id": "A",
+      "name": "Prestataire A",
+      "description": ""
+    },
+    {
+      "id": "B",
+      "name": "Prestataire B",
+      "description": ""
+    },
+    {
+      "id": "C",
+      "name": "Prestataire C",
+      "description": ""
+    },
+    {
+      "id": "D",
+      "name": "Prestataire D",
+      "description": ""
+    }
+  ],
+  "criteria": [
+    {
+      "id": "QUAL",
+      "name": "Qualité d'intervention",
+      "direction": "MAX",
+      "weight": 0.35,
+      "unit": "note",
+      "scale": null,
+      "preference_type": 1,
+      "q": 0.0,
+      "p": 0.0,
+      "s": 0.0
+    },
+    {
+      "id": "REAC",
+      "name": "Réactivité",
+      "direction": "MAX",
+      "weight": 0.25,
+      "unit": "note",
+      "scale": null,
+      "preference_type": 1,
+      "q": 0.0,
+      "p": 0.0,
+      "s": 0.0
+    },
+    {
+      "id": "COUV",
+      "name": "Couverture géographique",
+      "direction": "MAX",
+      "weight": 0.2,
+      "unit": "note",
+      "scale": null,
+      "preference_type": 1,
+      "q": 0.0,
+      "p": 0.0,
+      "s": 0.0
+    },
+    {
+      "id": "EXP",
+      "name": "Expérience du secteur",
+      "direction": "MAX",
+      "weight": 0.2,
+      "unit": "note",
+      "scale": null,
+      "preference_type": 1,
+      "q": 0.0,
+      "p": 0.0,
+      "s": 0.0
+    }
+  ],
+  "matrix": [
+    [
+      8.0,
+      3.0,
+      3.0,
+      6.0
+    ],
+    [
+      6.0,
+      7.0,
+      8.0,
+      3.0
+    ],
+    [
+      9.0,
+      1.0,
+      1.0,
+      9.0
+    ],
+    [
+      9.0,
+      3.0,
+      2.0,
+      3.0
+    ]
+  ],
+  "settings": null
+}

@@ -36,7 +36,7 @@ def window():
 
 def test_examples_menu_is_grouped_by_category(window):
     menu = next(a.menu() for a in window.menuBar().actions() if a.text() == "&Fichier")
-    examples = next(a.menu() for a in menu.actions() if a.text() == "Exemples")
+    examples = next(a.menu() for a in menu.actions() if a.text().replace("&", "") == "Exemples")
     groups = {a.text(): [x.text() for x in a.menu().actions()] for a in examples.actions()}
     assert set(groups) == {"Jeux publiés", "Offres réelles", "Exemples pédagogiques"}
     assert sum(len(v) for v in groups.values()) == len(CATALOG)

@@ -1,28 +1,33 @@
 flowchart LR
   subgraph APP["mcda_app (Interface + Visualisation)"]
-    Vw[views<br/>8 écrans] --> Ct[controllers]
-    Ct --> Wk[workers QThread]
-    Ch[charts]
+    Hm[home_page<br/>Accueil] --> Ct
+    Sh[shell<br/>explorateur des étapes · panneau d'information] --> Ct
+    Vw[views<br/>12 écrans] --> Ct[controllers]
+    Ct --> Wk[workers<br/>QThreadPool]
+    Ch[charts<br/>radar · carte de chaleur]
+    In[i18n<br/>fr · ar RTL]
+    Ac[accessibility<br/>Alt+lettre · noms accessibles]
   end
   subgraph CORE["mcda_core (Modèle + Logique métier)"]
     Mo[model]
-    Va[validation]
+    Va[validation<br/>V-01 … V-14]
     No[normalization]
-    We[weighting]
+    We[weighting<br/>direct · AHP · entropie]
     Me[methods<br/>SAW · TOPSIS · AHP · ELECTRE II · PROMETHEE II]
     Re[registry]
     Un[uncertainty]
     Ri[risk]
-    Ag[aggregation]
-    Se[sensitivity]
+    Ag[aggregation<br/>rang moyen · Borda · Copeland · 1er rang<br/>Kendall · Spearman]
+    Se[sensitivity<br/>balayage ±x % · Monte-Carlo · poids critiques]
     Rc[recommendation]
-    Io[io]
+    Io[io<br/>SQLite · Excel · CSV · JSON · catalogue]
   end
-  Wk --> Va & Re & Un & Ri & Ag & Se & Rc
-  Ct --> Io
+  Wk --> Se
+  Ct --> Va & Re & Un & Ri & Ag & Rc & We & Io
   Ch --> Mo
   Re --> Me
-  Me --> No & We & Mo
+  Me --> No & Mo
+  We --> Mo
   Se --> Me
   Ag --> Mo
   Va --> Mo
