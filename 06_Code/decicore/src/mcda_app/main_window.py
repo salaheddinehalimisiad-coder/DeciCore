@@ -482,7 +482,7 @@ class MainWindow(QMainWindow):
             self,
             "DeciCore",
             f"<b>DeciCore {mcda_core.__version__}</b><br>Aide à la décision multicritère.<br>"
-            "EMP · Génie informatique · TP MOAD 2025-2026",
+            "EMP · Génie informatique · TP MOAD 2026-2027",
         )
 
     def _discard_ok(self) -> bool:

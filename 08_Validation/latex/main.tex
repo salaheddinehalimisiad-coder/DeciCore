@@ -1,7 +1,7 @@
 % ============================================================
 % Rapport de validation - DeciCore
 %   Logiciel générique d'aide à la décision multicritère
-% Auteurs : HALIMI Mohamed Salah Eddine, MEHALAEIN Souha Djihane
+% Auteurs : HALIMI Mohamed Salah Eddine, MEHALAIN Souha Djihane, KHEDROUCH Djassim
 % Module : MOAD (Méthodes et Outils d'Aide à la Décision)
 % Spécialité : SIAD (Système d'Information et Aide à la Décision)
 % ============================================================
@@ -126,14 +126,16 @@
       \centering\large
       \textbf{RÉALISÉ PAR :}\\[0.2cm]
       E.O.C : HALIMI Mohamed Salah Eddine\\
-      E.O.C : MEHALAEIN Souha Djihane
+      E.O.C : MEHALAIN Souha Djihane\\
+      E.O.C : KHEDROUCH Djassim
     \end{minipage}
   \else
     \begin{minipage}{0.55\textwidth}
       \begin{flushleft}\large
         \textbf{RÉALISÉ PAR :}\\[0.2cm]
         E.O.C : HALIMI Mohamed Salah Eddine\\
-        E.O.C : MEHALAEIN Souha Djihane
+        E.O.C : MEHALAIN Souha Djihane\\
+        E.O.C : KHEDROUCH Djassim
       \end{flushleft}
     \end{minipage}
     \hfill
@@ -148,7 +150,7 @@
   \vspace{1.2cm}
 
   % ── Année universitaire ───────────────────────────────────────
-  {\large \textbf{Année universitaire : 2025/2026}}
+  {\large \textbf{Année universitaire : 2026/2027}}
 
   \vspace{0.8cm}
 \end{titlepage}
@@ -456,9 +458,9 @@ pour sa réutilisation dans des travaux ultérieurs.
 
 \section{Environnement de mesure}
 
-Les mesures présentées dans ce rapport ont été réalisées le 31~octobre~2026
-sur la version du code correspondant au commit \texttt{9e910ab} du dépôt
-Git. Le Tableau~\ref{tab:environnement} précise les versions des outils utilisés.
+Les mesures présentées dans ce rapport ont été réalisées fin novembre~2026
+sous Windows~11, sur la branche \texttt{finalisation-decicore} du dépôt Git
+(commit \texttt{f219db8})~; la portabilité a ensuite été vérifiée sous Linux. Le Tableau~\ref{tab:environnement} précise les versions des outils utilisés.
 Les tests d'interface sont exécutés grâce à la plateforme Qt
 \texttt{offscreen}, qui permet de construire et de piloter les fenêtres sans
 affichage. La qualité du code est en outre contrôlée par deux outils
@@ -474,8 +476,8 @@ deux paquets du projet.
 \toprule
 \textbf{Composant} & \textbf{Version} \\
 \midrule
-Système d'exploitation & Linux \\
-Python & 3.13.18 \\
+Système d'exploitation & Windows~11 (mesures) · Debian~13 (portabilité) \\
+Python & 3.13.7 (Windows) · 3.13.18 (Linux) \\
 NumPy & 2.5.4 \\
 PySide6 (Qt) & 6.12.0 \\
 SQLAlchemy & 2.1.6 \\
@@ -982,9 +984,15 @@ donne exactement les mêmes classements pour les cinq méthodes.
 \section{Limites de la démarche}
 
 La démarche présente plusieurs limites qu'il convient d'expliciter. En
-premier lieu, la suite complète a été exécutée sous Windows~11, sur le
-poste de démonstration, et auparavant sous Linux~; elle n'a pas été rejouée
-sous Linux depuis les derniers ajouts.
+premier lieu, la portabilité (ENF-09) n'a été vérifiée que sur deux
+environnements~: Windows~11, sur le poste de démonstration, et Linux
+(Debian~13, Python~3.13.18, conteneur Docker \texttt{python:3.13-slim}),
+où la suite complète donne le même résultat qu'en Windows (454~tests
+réussis, 3~ignorés, aucun échec, interface Qt en mode \texttt{offscreen}).
+Dans ce même environnement Linux, \texttt{mcda\_core} a été installé et
+testé \emph{sans} PySide6 (352~tests réussis), ce qui confirme le critère
+d'acceptation correspondant. L'interface n'a pas été essayée sur un
+bureau Linux réel, ni sous macOS.
 
 En deuxième lieu, \ac{AHP} et ELECTRE~II ne disposent pas d'une référence
 indépendante automatisée équivalente à pymcdm. Leur validation repose sur un

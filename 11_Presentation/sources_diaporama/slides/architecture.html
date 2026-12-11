@@ -1,48 +1,57 @@
-<section id="architecture" data-transition="fade">
+<section id="architecture" class="pt2" data-transition="fade">
 <p class="hd-num">2</p>
 <div class="hd-bar"></div>
 <h2 class="hd-title">Approche proposée : Architecture</h2>
 <p class="hd-sub">Un cœur de calcul pur, une interface MVC</p>
-<svg class="a1" viewBox="0 0 1664 700" width="1664" height="700" aria-label="Architecture en trois couches : interface mcda_app, cœur mcda_core, stockage et échanges">
-<defs><marker id="fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#212d74"/></marker></defs>
+<div class="hd-trait"></div>
+<svg viewBox="0 0 1664 700" width="1664" height="700" style="margin-top:10px" aria-label="Architecture en trois couches : interface mcda_app, cœur mcda_core, stockage et échanges">
+<defs>
+<marker id="fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#212d74"/></marker>
+<linearGradient id="gc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#212d74"/><stop offset="1" stop-color="#3949ab"/></linearGradient>
+</defs>
 <g font-family="Fira Sans, sans-serif">
-<rect x="2" y="2" width="1660" height="176" rx="24" fill="#f5f7fc" stroke="#3949ab" stroke-width="3"/>
-<text x="28" y="44" font-size="30" font-weight="700" fill="#3949ab">mcda_app — Interface (PySide6, MVC)</text>
+<g class="a1">
+<rect x="2" y="2" width="1660" height="176" rx="24" fill="#eef3fc" stroke="#1f4fa8" stroke-width="4"/>
+<text x="28" y="44" font-size="30" font-weight="700" fill="#183f88">mcda_app — Interface (PySide6, MVC)</text>
 <g font-size="28" text-anchor="middle" fill="#000000">
-<rect x="28" y="68" width="296" height="86" rx="14" fill="#ffffff" stroke="#7890cd" stroke-width="2"/><text x="176" y="121">Vues · 13 écrans</text>
-<rect x="352" y="68" width="296" height="86" rx="14" fill="#ffffff" stroke="#7890cd" stroke-width="2"/><text x="500" y="121" font-weight="700">Contrôleur unique</text>
-<rect x="676" y="68" width="296" height="86" rx="14" fill="#ffffff" stroke="#7890cd" stroke-width="2"/><text x="824" y="121">Tâches de fond</text>
-<rect x="1000" y="68" width="296" height="86" rx="14" fill="#ffffff" stroke="#7890cd" stroke-width="2"/><text x="1148" y="121">Radar · chaleur</text>
-<rect x="1324" y="68" width="312" height="86" rx="14" fill="#ffffff" stroke="#7890cd" stroke-width="2"/><text x="1480" y="121">Français · arabe</text>
+<rect x="28" y="68" width="296" height="86" rx="14" fill="#ffffff" stroke="#1f4fa8" stroke-width="2"/><text x="176" y="121">Vues · 13 écrans</text>
+<rect x="352" y="68" width="296" height="86" rx="14" fill="#1a4596"/><text x="500" y="121" font-weight="700" fill="#ffffff">Contrôleur unique</text>
+<rect x="676" y="68" width="296" height="86" rx="14" fill="#ffffff" stroke="#1f4fa8" stroke-width="2"/><text x="824" y="121">Tâches de fond</text>
+<rect x="1000" y="68" width="296" height="86" rx="14" fill="#ffffff" stroke="#1f4fa8" stroke-width="2"/><text x="1148" y="121">Radar · chaleur</text>
+<rect x="1324" y="68" width="312" height="86" rx="14" fill="#ffffff" stroke="#1f4fa8" stroke-width="2"/><text x="1480" y="121">Français · arabe</text>
+</g>
 </g>
 <path d="M832 182 L832 238" stroke="#212d74" stroke-width="5" marker-end="url(#fa)"/>
 <text x="852" y="220" font-size="26" fill="#3b4677" font-style="italic">appels via le contrôleur</text>
-<rect x="2" y="246" width="1660" height="290" rx="24" fill="#212d74"/>
+<g class="a3">
+<rect x="2" y="246" width="1660" height="290" rx="24" fill="url(#gc)"/>
 <text x="28" y="290" font-size="30" font-weight="700" fill="#ffffff">mcda_core — Logique métier pure</text>
-<text x="1636" y="290" font-size="26" fill="#ffff00" font-weight="700" text-anchor="end">0 import d'interface (vérifié par un test)</text>
+<text x="1636" y="290" font-size="26" fill="#8db4ee" font-weight="700" text-anchor="end">0 import d'interface (vérifié par un test)</text>
 <g font-size="28" text-anchor="middle" fill="#000000">
-<rect x="28" y="314" width="384" height="90" rx="14" fill="#d9e3f3"/><text x="220" y="369">Modèle du problème</text>
-<rect x="436" y="314" width="384" height="90" rx="14" fill="#d9e3f3"/><text x="628" y="369">Validation V-01…V-14</text>
-<rect x="844" y="314" width="384" height="90" rx="14" fill="#d9e3f3"/><text x="1036" y="369">Normalisation · poids</text>
-<rect x="1252" y="314" width="384" height="90" rx="14" fill="#bdd7ee"/><text x="1444" y="369" font-weight="700">Méthodes (registre)</text>
-<rect x="28" y="424" width="384" height="90" rx="14" fill="#d9e3f3"/><text x="220" y="479">Incertitude · risque</text>
-<rect x="436" y="424" width="384" height="90" rx="14" fill="#d9e3f3"/><text x="628" y="479">Agrégation · accord</text>
-<rect x="844" y="424" width="384" height="90" rx="14" fill="#d9e3f3"/><text x="1036" y="479">Sensibilité · Monte-Carlo</text>
-<rect x="1252" y="424" width="384" height="90" rx="14" fill="#d9e3f3"/><text x="1444" y="479">Recommandation</text>
+<rect x="28" y="314" width="384" height="90" rx="14" fill="#dbeaf7"/><text x="220" y="369">Modèle du problème</text>
+<rect x="436" y="314" width="384" height="90" rx="14" fill="#e3ecfb"/><text x="628" y="369">Validation V-01…V-14</text>
+<rect x="844" y="314" width="384" height="90" rx="14" fill="#dbeaf7"/><text x="1036" y="369">Normalisation · poids</text>
+<rect x="1252" y="314" width="384" height="90" rx="14" fill="#8db4ee"/><text x="1444" y="369" font-weight="700">Méthodes (registre)</text>
+<rect x="28" y="424" width="384" height="90" rx="14" fill="#e4e8f6"/><text x="220" y="479">Incertitude · risque</text>
+<rect x="436" y="424" width="384" height="90" rx="14" fill="#e4e8f6"/><text x="628" y="479">Agrégation · accord</text>
+<rect x="844" y="424" width="384" height="90" rx="14" fill="#e6eefb"/><text x="1036" y="479">Sensibilité · Monte-Carlo</text>
+<rect x="1252" y="424" width="384" height="90" rx="14" fill="#e3ecfb"/><text x="1444" y="479">Recommandation</text>
+</g>
 </g>
 <path d="M832 540 L832 596" stroke="#212d74" stroke-width="5" marker-end="url(#fa)"/>
-<rect x="2" y="604" width="1660" height="94" rx="24" fill="#f5f7fc" stroke="#0070c0" stroke-width="3"/>
-<text x="28" y="662" font-size="30" font-weight="700" fill="#0070c0">Stockage et échanges</text>
-<g font-size="28" font-weight="700" text-anchor="middle" fill="#002060">
-<rect x="420" y="622" width="270" height="58" rx="29" fill="#d9e3f3"/><text x="555" y="661">SQLite</text>
-<rect x="720" y="622" width="270" height="58" rx="29" fill="#d9e3f3"/><text x="855" y="661">Excel</text>
-<rect x="1020" y="622" width="270" height="58" rx="29" fill="#d9e3f3"/><text x="1155" y="661">CSV</text>
-<rect x="1320" y="622" width="270" height="58" rx="29" fill="#d9e3f3"/><text x="1455" y="661">JSON</text>
+<g class="a5">
+<rect x="2" y="604" width="1660" height="94" rx="24" fill="#f3f7fe" stroke="#5b93e3" stroke-width="4"/>
+<text x="28" y="662" font-size="30" font-weight="700" fill="#1f4798">Stockage et échanges</text>
+<g font-size="28" font-weight="700" text-anchor="middle" fill="#ffffff">
+<rect x="420" y="622" width="270" height="58" rx="29" fill="#2f63c0"/><text x="555" y="661">SQLite</text>
+<rect x="720" y="622" width="270" height="58" rx="29" fill="#2a5bc4"/><text x="855" y="661">Excel</text>
+<rect x="1020" y="622" width="270" height="58" rx="29" fill="#0070c0"/><text x="1155" y="661">CSV</text>
+<rect x="1320" y="622" width="270" height="58" rx="29" fill="#212d74"/><text x="1455" y="661">JSON</text>
+</g>
 </g>
 </g>
 </svg>
-<p class="foot">DeciCore · Soutenance MOAD · EMP 2025-2026</p>
 <svg class="pg-tab" viewBox="0 0 96 68" aria-label="Onglet de page"><path d="M30 1H95V67H1V30Z" fill="#d9e3f3" stroke="#2f528f" stroke-width="2"/></svg>
 <p class="pg-num">9</p>
-<aside>Trois couches. En haut, mcda_app : l'interface PySide6 en MVC, avec un contrôleur unique qui centralise l'annulation et l'historique, et des tâches de fond pour que le Monte-Carlo ne fige pas l'écran. Au centre, mcda_core contient toute la logique métier et n'importe jamais PySide6 : un test l'impose, ce qui permet de l'utiliser en script et de le tester sans écran. Les méthodes sont des stratégies enregistrées dans un registre : en ajouter une revient à écrire une classe. En bas, la persistance SQLite et les échanges Excel, CSV et JSON. (≈ 1 min 30)</aside>
+<aside>Trois couches. En haut, mcda_app : l'interface PySide6 en MVC, avec un contrôleur unique qui centralise l'annulation et l'historique, et des tâches de fond pour que le Monte-Carlo ne fige pas l'écran. Au centre, mcda_core contient toute la logique métier et n'importe jamais PySide6 : un test l'impose, ce qui permet de l'utiliser en script et de le tester sans écran. Les méthodes, en jaune, sont des stratégies enregistrées dans un registre : en ajouter une revient à écrire une classe. En bas, la persistance SQLite et les échanges Excel, CSV et JSON. (≈ 1 min 30)</aside>
 </section>

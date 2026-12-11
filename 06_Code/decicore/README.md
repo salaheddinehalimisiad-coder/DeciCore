@@ -1,6 +1,6 @@
 # DeciCore
 
-Logiciel générique d'aide à la décision multicritère — TP MOAD, École Militaire Polytechnique, 2025-2026.
+Logiciel générique d'aide à la décision multicritère — TP MOAD, École Militaire Polytechnique, 2026-2027.
 
 - `src/mcda_core` : cœur de calcul (modèle, validation, méthodes, agrégation, sensibilité), sans interface graphique.
 - `src/mcda_app` : application de bureau PySide6 (`views`, `controllers`, `charts` pour le radar

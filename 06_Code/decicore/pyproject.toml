@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "DeciCore — logiciel générique d'aide à la décision multicritère (TP MOAD, EMP)"
 readme = "README.md"
 requires-python = ">=3.11"
-authors = [{ name = "EOC Halimi Mohamed Salah Eddine" }, { name = "EOC Mehalaein Souha Djihane" }]
+authors = [{ name = "EOC Halimi Mohamed Salah Eddine" }, { name = "EOC Mehalain Souha Djihane" }, { name = "EOC Khedrouch Djassim" }]
 # Cœur de calcul : aucune dépendance graphique (ADR-01). Réutilisable dans le PFE.
 dependencies = [
     "numpy>=2.1",

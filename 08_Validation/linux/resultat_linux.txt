@@ -1,0 +1,13 @@
+=== Système ===
+Debian GNU/Linux 13 (trixie)
+Python 3.13.18
+=== Étape 1 : cœur seul, SANS PySide6 ===
+WARNING: Connection interrupted while downloading.
+WARNING: Attempting to resume incomplete download (32.5 MB/35.3 MB, attempt 1)
+mcda_core importé sans PySide6 : True
+352 passed, 3 skipped in 19.49s
+code retour pytest (coeur) : 0
+=== Étape 2 : application complète (PySide6, écran virtuel) ===
+WARNING: Connection interrupted while downloading.
+WARNING: Attempting to resume incomplete download (82.0 MB/116.7 MB, attempt 1)
+454 passed, 3 skipped in 48.16s
