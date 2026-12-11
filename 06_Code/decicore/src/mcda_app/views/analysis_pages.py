@@ -82,9 +82,7 @@ class WeightingPage(Page):
         self.layout_.addWidget(
             page_header(
                 "Pondération",
-                "Comparez les critères deux à deux sur l'échelle de Saaty (1 = égal, 9 = extrême, "
-                "1/3 = l'inverse). Saisissez au-dessus de la diagonale, la réciproque se remplit. "
-                "Ou calculez des poids objectifs par l'entropie de la matrice de décision.",
+                "Comparaisons par paires (AHP), entropie de Shannon et contrôle de cohérence.",
                 manual,
                 entropy,
                 from_weights,
@@ -421,9 +419,7 @@ class ComparisonPage(Page):
         self.layout_.addWidget(
             page_header(
                 "Comparaison des méthodes",
-                "Agrégation des classements : rang moyen, puis Borda, puis Copeland (vote "
-                "majoritaire) pour départager ; « 1ers rangs » : vote du premier rang. τ de "
-                "Kendall et ρ de Spearman : accord entre deux méthodes (1 = identiques).",
+                "Classement agrégé (Borda, Copeland), concordance et carte de chaleur.",
             )
         )
         self.verdict = QLabel("Lancez au moins deux méthodes dans l'onglet Résultats.")

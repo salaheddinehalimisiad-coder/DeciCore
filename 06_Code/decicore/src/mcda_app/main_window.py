@@ -117,7 +117,7 @@ class MainWindow(QMainWindow):
         splitter.addWidget(self.inspector)
         splitter.setStretchFactor(1, 1)
         splitter.setCollapsible(1, False)
-        splitter.setSizes([240, 1180, 250])
+        splitter.setSizes([230, 1200, 260])
         self.setCentralWidget(splitter)
 
         self._build_actions()
@@ -130,9 +130,9 @@ class MainWindow(QMainWindow):
         controller.error.connect(self._show_error)
         controller.validate()
         self._refresh()
-        screen = self.screen() or QApplication.primaryScreen()
-        if screen.availableGeometry().width() < NARROW_SCREEN:
-            self.inspector_action.setChecked(False)
+        # Inspector is an optional contextual drawer, hidden by default
+        self.inspector_action.setChecked(False)
+        self.inspector.setVisible(False)
         accessibility.apply(self)
         self.set_language(str(self.settings.value("language", "fr")))
         self.show_key("home")
@@ -293,11 +293,18 @@ class MainWindow(QMainWindow):
             steps.addAction(self._action(title, lambda _c=False, k=key: self.show_key(k),
                                          shortcut))  # fmt: skip
         view.addSeparator()
+        self.sidebar_action = QAction(icon("folder"), "Barre &latérale", self)
+        self.sidebar_action.setShortcut(QKeySequence("Ctrl+B"))
+        self.sidebar_action.setToolTip("Réduire ou déplier la barre latérale (Ctrl+B)")
+        self.sidebar_action.setCheckable(True)
+        self.sidebar_action.setChecked(True)
+        self.sidebar_action.toggled.connect(lambda on: self.side.set_collapsed(not on))
+        view.addAction(self.sidebar_action)
         self.inspector_action = QAction(icon("panel"), "Panneau d'&information", self)
         self.inspector_action.setShortcut(QKeySequence("F9"))
-        self.inspector_action.setToolTip("Panneau d'information (F9)")
+        self.inspector_action.setToolTip("Inspecteur contextuel (F9)")
         self.inspector_action.setCheckable(True)
-        self.inspector_action.setChecked(True)
+        self.inspector_action.setChecked(False)
         self.inspector_action.toggled.connect(self._toggle_inspector)
         view.addAction(self.inspector_action)
         view.addAction(self._action("&Plein écran", self.toggle_full_screen, "F11"))
@@ -342,6 +349,13 @@ class MainWindow(QMainWindow):
         export.setToolTip("Exporter le rapport (PDF), les résultats (Excel, JSON)")
         export.setAccessibleName("Exporter")
         bar.addWidget(export)
+        spacer = QWidget()
+        spacer.setSizePolicy(
+            spacer.sizePolicy().horizontalPolicy().Expanding,
+            spacer.sizePolicy().verticalPolicy(),
+        )
+        bar.addWidget(spacer)
+        bar.addAction(self.inspector_action)
         self.addToolBar(bar)
 
     # ---------- commandes
@@ -481,8 +495,10 @@ class MainWindow(QMainWindow):
         QMessageBox.about(
             self,
             "DeciCore",
-            f"<b>DeciCore {mcda_core.__version__}</b><br>Aide à la décision multicritère.<br>"
-            "EMP · Génie informatique · TP MOAD 2026-2027",
+            f"<b>DeciCore {mcda_core.__version__}</b><br>"
+            "Logiciel d'aide à la décision multicritère.<br>"
+            "EMP · Génie informatique · Option SIAD · 2026-2027<br>"
+            "HALIMI Mohamed Salah Eddine · MEHALAIN Souha Djihane · KHEDROUCH Djassim",
         )
 
     def _discard_ok(self) -> bool:

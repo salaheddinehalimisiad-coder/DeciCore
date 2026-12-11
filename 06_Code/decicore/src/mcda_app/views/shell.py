@@ -1,11 +1,4 @@
-"""Cadre de la fenêtre : barre d'activité, explorateur des étapes, panneau d'information.
-
-- ``StepNavigator`` : les 8 étapes du cahier des charges (§ 11), chacune avec une icône d'état
-  (à faire, valide, à vérifier, erreur) et un compteur (5 alternatives, matrice 5 × 6…) ;
-- ``SavedProblems`` et ``RunHistory`` : problèmes de la base et calculs du problème ouvert ;
-- ``Inspector`` : classement agrégé, accord entre méthodes, paramètres, historique des
-  modifications et raccourcis, mis à jour à chaque changement.
-"""
+"""Application shell components: collapsible deep-navy sidebar, step navigator, and inspector."""
 
 from __future__ import annotations
 
@@ -33,12 +26,13 @@ from mcda_app.controllers.project import ProjectController, StepState
 from mcda_app.i18n import tr
 from mcda_app.icons import icon
 from mcda_core.formatting import fr_number
+from mcda_core.model import ProblemKind
 
 STATE_ICONS: dict[StepState, tuple[str, str]] = {
-    StepState.TODO: ("circle", "#9aa0ad"),
-    StepState.VALID: ("ok", theme.OK),
-    StepState.WARNING: ("warn", theme.WARNING),
-    StepState.ERROR: ("err", theme.ERROR),
+    StepState.TODO: ("circle", "#64748B"),
+    StepState.VALID: ("ok", "#34D399"),
+    StepState.WARNING: ("warn", "#FBBF24"),
+    StepState.ERROR: ("err", "#F87171"),
 }
 SEVERITY = [StepState.TODO, StepState.VALID, StepState.WARNING, StepState.ERROR]
 
@@ -49,12 +43,52 @@ STEPS: tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...] = (
     ("3", "Critères", (("criteria", "Critères"),)),
     ("4", "Pondération", (("weighting", "Pondération"),)),
     ("5", "Matrice", (("matrix", "Matrice"),)),
-    ("6", "Calcul", (("parameters", "Paramètres"), ("results", "Résultats"),
-                     ("comparison", "Comparaison"))),
-    ("7", "Analyse", (("sensitivity", "Sensibilité"), ("uncertainty", "Incertitude"),
-                      ("tree", "Arbre"))),
-    ("8", "Rapport", (("report", "Rapport"),)),
-)  # fmt: skip
+    (
+        "6",
+        "Analyse",
+        (
+            ("parameters", "Paramètres"),
+            ("results", "Résultats"),
+            ("comparison", "Comparaison"),
+            ("sensitivity", "Sensibilité"),
+            ("uncertainty", "Incertitude"),
+            ("tree", "Arbre"),
+        ),
+    ),
+    ("7", "Sortie", (("report", "Rapport"),)),
+)
+
+# Contextual visibility per ProblemKind
+VISIBLE_BY_KIND: dict[ProblemKind, set[str]] = {
+    ProblemKind.MULTICRITERIA: {
+        "home",
+        "problem",
+        "alternatives",
+        "criteria",
+        "weighting",
+        "matrix",
+        "parameters",
+        "results",
+        "comparison",
+        "sensitivity",
+        "report",
+    },
+    ProblemKind.UNCERTAINTY: {
+        "home",
+        "problem",
+        "alternatives",
+        "criteria",
+        "matrix",
+        "uncertainty",
+        "report",
+    },
+    ProblemKind.RISK: {
+        "home",
+        "problem",
+        "tree",
+        "report",
+    },
+}
 
 
 def state_icon(state: StepState) -> QIcon:
@@ -63,7 +97,7 @@ def state_icon(state: StepState) -> QIcon:
 
 
 class StepNavigator(QTreeWidget):
-    """Arbre des étapes : cliquer (ou Entrée) affiche l'écran ; l'icône donne son état."""
+    """Contextual step explorer: click or Enter navigates to the screen."""
 
     page_requested = Signal(str)  # clé d'étape, ou "home"
 
@@ -73,16 +107,18 @@ class StepNavigator(QTreeWidget):
         self.setObjectName("explorer")
         self.setColumnCount(2)
         self.setHeaderHidden(True)
-        self.setIndentation(14)
+        self.setIndentation(12)
         self.setAccessibleName("Étapes du problème")
         self.items: dict[str, QTreeWidgetItem] = {}
         self.groups: list[tuple[QTreeWidgetItem, tuple[str, ...]]] = []
+
         self.root = QTreeWidgetItem(self, [controller.problem.name])
-        self.root.setIcon(0, icon("folder"))
+        self.root.setIcon(0, icon("folder", theme.SIDEBAR_TEXT))
         home = QTreeWidgetItem(self.root, ["Accueil"])
-        home.setIcon(0, icon("home"))
+        home.setIcon(0, icon("home", theme.SIDEBAR_TEXT))
         home.setData(0, Qt.ItemDataRole.UserRole, "home")
         self.items["home"] = home
+
         for number, group_title, pages in STEPS:
             if len(pages) == 1:
                 key, title = pages[0]
@@ -91,8 +127,9 @@ class StepNavigator(QTreeWidget):
                 self.items[key] = item
                 self.groups.append((item, (key,)))
             else:
-                group = QTreeWidgetItem(self.root, [f"{group_title}"])
+                group = QTreeWidgetItem(self.root, [group_title])
                 group.setFlags(Qt.ItemFlag.ItemIsEnabled)
+                group.setForeground(0, QColor(theme.SIDEBAR_MUTED))
                 for key, title in pages:
                     child = QTreeWidgetItem(group, [title])
                     child.setData(0, Qt.ItemDataRole.UserRole, key)
@@ -100,6 +137,7 @@ class StepNavigator(QTreeWidget):
                 self.groups.append((group, tuple(k for k, _t in pages)))
                 group.setExpanded(True)
             self.groups[-1][0].setData(1, Qt.ItemDataRole.UserRole, number)
+
         self.root.setExpanded(True)
         self.header().setStretchLastSection(False)
         self.header().setSectionResizeMode(0, self.header().ResizeMode.Stretch)
@@ -132,6 +170,7 @@ class StepNavigator(QTreeWidget):
     def refresh(self) -> None:
         c, p = self.controller, self.controller.problem
         self.root.setText(0, p.name)
+        allowed = VISIBLE_BY_KIND.get(p.kind, VISIBLE_BY_KIND[ProblemKind.MULTICRITERIA])
         badges = {
             "alternatives": str(len(p.alternatives)),
             "criteria": str(len(p.criteria)),
@@ -141,20 +180,24 @@ class StepNavigator(QTreeWidget):
         for key, item in self.items.items():
             if key == "home":
                 continue
+            item.setHidden(key not in allowed)
             state = c.step_state(key)
             item.setIcon(0, state_icon(state))
             item.setText(1, badges.get(key, ""))
-            item.setForeground(1, QColor(theme.MUTED))
+            item.setForeground(1, QColor(theme.SIDEBAR_MUTED))
             item.setToolTip(0, f"{item.text(0)} — {state.value}")
             item.setData(0, Qt.ItemDataRole.AccessibleDescriptionRole, state.value)
         for group, keys in self.groups:
             if len(keys) > 1:
-                worst = max((c.step_state(k) for k in keys), key=SEVERITY.index)
-                group.setIcon(0, state_icon(worst))
+                visible_keys = [k for k in keys if k in allowed]
+                group.setHidden(not visible_keys)
+                if visible_keys:
+                    worst = max((c.step_state(k) for k in visible_keys), key=SEVERITY.index)
+                    group.setIcon(0, state_icon(worst))
 
 
 class SavedProblems(QListWidget):
-    """Problèmes de la base : double-clic (ou Entrée) pour ouvrir."""
+    """Saved problems from the SQLite database: double-click or Enter opens."""
 
     open_requested = Signal(str)
 
@@ -175,7 +218,10 @@ class SavedProblems(QListWidget):
             item.setFlags(Qt.ItemFlag.NoItemFlags)
             self.addItem(item)
         for s in summaries:
-            item = QListWidgetItem(icon("folder"), f"{s.name}\n{s.alternatives} × {s.criteria}")
+            item = QListWidgetItem(
+                icon("folder", theme.SIDEBAR_TEXT),
+                f"{s.name}\n{s.alternatives} × {s.criteria}",
+            )
             item.setData(Qt.ItemDataRole.UserRole, s.id)
             item.setToolTip(f"Créé le {s.created_at:%d/%m/%Y} · {s.runs} calcul(s)")
             self.addItem(item)
@@ -187,7 +233,7 @@ class SavedProblems(QListWidget):
 
 
 class RunHistory(QListWidget):
-    """Calculs enregistrés du problème ouvert (ENF-10 : méthode, date)."""
+    """Saved calculation runs for the currently open problem."""
 
     def __init__(self, controller: ProjectController) -> None:
         super().__init__()
@@ -202,42 +248,48 @@ class RunHistory(QListWidget):
         self.clear()
         runs = self.controller.repository.runs(self.controller.problem.id)
         if not runs:
-            item = QListWidgetItem("Aucun calcul enregistré.\nEnregistrez le problème (Ctrl+S) "
-                                   "pour garder l'historique de ses calculs.")  # fmt: skip
+            item = QListWidgetItem(
+                "Aucun calcul enregistré.\nEnregistrez le problème (Ctrl+S) "
+                "pour garder l'historique de ses calculs."
+            )
             item.setFlags(Qt.ItemFlag.NoItemFlags)
             self.addItem(item)
             return
         for run_id, method, when in sorted(runs, key=lambda r: r[2], reverse=True):
             label = f"#{run_id}  {method}\n{when:%d/%m/%Y %H:%M}"
-            self.addItem(QListWidgetItem(icon("run"), label))
+            self.addItem(QListWidgetItem(icon("run", theme.SIDEBAR_TEXT), label))
 
 
 class SidePanel(QWidget):
-    """Barre d'activité (icônes à gauche) et panneau qu'elle sélectionne."""
+    """Collapsible deep-navy sidebar with compact activity rail and stacked view."""
 
     def __init__(self, panels: list[tuple[str, str, QWidget]]) -> None:
         super().__init__()
+        self.setObjectName("sideShell")
         bar = QWidget()
         bar.setObjectName("activityBar")
         bar_layout = QVBoxLayout(bar)
-        bar_layout.setContentsMargins(0, 4, 0, 4)
-        bar_layout.setSpacing(2)
+        bar_layout.setContentsMargins(0, 6, 0, 6)
+        bar_layout.setSpacing(4)
+
         self.stack = QStackedWidget()
         self.titles: list[str] = []
         self.buttons = QButtonGroup(self)
-        body = QWidget()
-        body.setObjectName("sidePanel")
-        body_layout = QVBoxLayout(body)
+
+        self.body = QWidget()
+        self.body.setObjectName("sidePanel")
+        body_layout = QVBoxLayout(self.body)
         body_layout.setContentsMargins(0, 0, 0, 0)
         body_layout.setSpacing(0)
         self.title = QLabel()
         self.title.setObjectName("paneTitle")
         body_layout.addWidget(self.title)
         body_layout.addWidget(self.stack, 1)
+
         for index, (title, icon_name, widget) in enumerate(panels):
             button = QToolButton()
             button.setObjectName("activity")
-            button.setIcon(icon(icon_name, "#dfe4f4", 22))
+            button.setIcon(icon(icon_name, theme.SIDEBAR_TEXT, 20))
             button.setCheckable(True)
             button.setToolTip(title)
             button.setAccessibleName(title)
@@ -245,19 +297,36 @@ class SidePanel(QWidget):
             bar_layout.addWidget(button)
             self.stack.addWidget(widget)
             self.titles.append(title)
+
         bar_layout.addStretch(1)
-        self.buttons.idClicked.connect(self.show_panel)
-        layout = QVBoxLayout(self)
+        self.buttons.idClicked.connect(self._on_panel_clicked)
+
+        layout = QHBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
-        row = QWidget()
-        row_layout = QHBoxLayout(row)
-        row_layout.setContentsMargins(0, 0, 0, 0)
-        row_layout.setSpacing(0)
-        row_layout.addWidget(bar)
-        row_layout.addWidget(body, 1)
-        layout.addWidget(row)
-        self.setMinimumWidth(200)
+        layout.setSpacing(0)
+        layout.addWidget(bar)
+        layout.addWidget(self.body, 1)
+        self.setMinimumWidth(40)
+        self._collapsed = False
         self.show_panel(0)
+
+    def _on_panel_clicked(self, index: int) -> None:
+        if self._collapsed:
+            self.set_collapsed(False)
+        self.show_panel(index)
+
+    def set_collapsed(self, collapsed: bool) -> None:
+        self._collapsed = collapsed
+        self.body.setVisible(not collapsed)
+        if collapsed:
+            self.setMaximumWidth(42)
+            self.setMinimumWidth(42)
+        else:
+            self.setMaximumWidth(420)
+            self.setMinimumWidth(210)
+
+    def is_collapsed(self) -> bool:
+        return self._collapsed
 
     def show_panel(self, index: int) -> None:
         self.stack.setCurrentIndex(index)
@@ -268,18 +337,19 @@ class SidePanel(QWidget):
 
 
 class Inspector(QScrollArea):
-    """Panneau de droite : synthèse du calcul, paramètres, historique et astuces."""
+    """Optional contextual inspector drawer (hidden by default; F9 to toggle)."""
 
     SHORTCUTS = (
         ("Ctrl+N", "nouveau problème"),
         ("Ctrl+O", "ouvrir"),
         ("Ctrl+S", "enregistrer"),
         ("Ctrl+I", "importer Excel, CSV, JSON"),
+        ("Ctrl+B", "réduire/déplier la barre latérale"),
         ("F7", "vérifier les données"),
         ("F5", "lancer les méthodes"),
         ("Ctrl+P", "exporter le rapport PDF"),
         ("Ctrl+0…9", "aller à une étape"),
-        ("F9", "afficher ce panneau"),
+        ("F9", "afficher/masquer l'inspecteur"),
     )
 
     def __init__(self, controller: ProjectController) -> None:
@@ -287,12 +357,12 @@ class Inspector(QScrollArea):
         self.controller = controller
         self.setObjectName("inspector")
         self.setWidgetResizable(True)
-        self.setMinimumWidth(220)
+        self.setMinimumWidth(240)
         self.setAccessibleName("Panneau d'information")
         body = QWidget()
         body.setObjectName("inspector")
         self.layout_ = QVBoxLayout(body)
-        self.layout_.setContentsMargins(14, 4, 14, 14)
+        self.layout_.setContentsMargins(14, 6, 14, 14)
         self.layout_.setSpacing(4)
         self.ranking = self._section("Classement agrégé")
         self.agreement = self._section("Accord entre méthodes")
@@ -303,10 +373,15 @@ class Inspector(QScrollArea):
         history.setMinimumHeight(140)
         history.setAccessibleName("Historique des modifications : cliquer pour revenir à un état")
         self.layout_.addWidget(history)
-        tips = self._section("Astuces")
-        tips.setText("<table cellpadding='1'>" + "".join(
-            f"<tr><td><b>{key}</b></td><td>&nbsp;{text}</td></tr>" for key, text in self.SHORTCUTS
-        ) + "</table>")  # fmt: skip
+        tips = self._section("Raccourcis")
+        tips.setText(
+            "<table cellpadding='1'>"
+            + "".join(
+                f"<tr><td><b>{key}</b></td><td>&nbsp;{text}</td></tr>"
+                for key, text in self.SHORTCUTS
+            )
+            + "</table>"
+        )
         self.layout_.addStretch(1)
         self.setWidget(body)
         controller.results_changed.connect(lambda _r: self.refresh())
@@ -324,8 +399,10 @@ class Inspector(QScrollArea):
         label = QLabel()
         label.setTextFormat(Qt.TextFormat.RichText)
         label.setWordWrap(True)
-        label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByKeyboard
-                                      | Qt.TextInteractionFlag.TextSelectableByMouse)  # fmt: skip
+        label.setTextInteractionFlags(
+            Qt.TextInteractionFlag.TextSelectableByKeyboard
+            | Qt.TextInteractionFlag.TextSelectableByMouse
+        )
         self.layout_.addWidget(label)
         return label
 
@@ -348,8 +425,9 @@ class Inspector(QScrollArea):
                     f"{names.get(alternative, alternative)}"
                     f"</td><td align='right'>{fr_number(cons.mean_rank[i], 1)}</td></tr>"
                 )
-            self.ranking.setText("<table width='100%' cellpadding='2'>" + "".join(rows)
-                                 + "</table>")  # fmt: skip
+            self.ranking.setText(
+                "<table width='100%' cellpadding='2'>" + "".join(rows) + "</table>"
+            )
             k = len(cons.methods)
             off = ~np.eye(k, dtype=bool)
             same_first = int(np.max(cons.first_votes)) if k else 0
@@ -365,8 +443,12 @@ class Inspector(QScrollArea):
             )
         e = c.electre_params
         symbols = {
-            "c_minus": "c⁻", "c_zero": "c⁰", "c_plus": "c⁺", "d_loose": "d¹", "d_strict": "d²",
-        }  # fmt: skip
+            "c_minus": "c⁻",
+            "c_zero": "c⁰",
+            "c_plus": "c⁺",
+            "d_loose": "d¹",
+            "d_strict": "d²",
+        }
         thresholds = " · ".join(
             f"{symbols.get(key, key)} {fr_number(value, 2)}" for key, value in e.items()
         )

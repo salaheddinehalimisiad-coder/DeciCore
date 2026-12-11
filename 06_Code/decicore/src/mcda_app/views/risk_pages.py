@@ -54,8 +54,8 @@ class UncertaintyPage(Page):
         self.layout_.addWidget(
             page_header(
                 "Incertitude et risque",
-                "Lignes = actions, colonnes = états de la nature (onglet Critères). Pour un "
-                "problème « dans le risque », le poids de chaque colonne est sa probabilité.",
+                "Critères sans probabilités (Wald, Maximax, Laplace, Hurwicz, Savage) "
+                "et espérance.",
                 run,
             )
         )
@@ -138,7 +138,7 @@ class UncertaintyPage(Page):
             for k, value in enumerate(outcome.values):
                 item = cell(fr_number(value), right)
                 if outcome.ranks[k] == 1:
-                    item.setBackground(QColor("#dfe4f4"))
+                    item.setBackground(QColor(theme.PRIMARY_TINT))
                 self.table.setItem(row, 2 + k, item)
         states = [c.name for c in self.controller.problem.criteria]
         self.regrets.setRowCount(len(alts))

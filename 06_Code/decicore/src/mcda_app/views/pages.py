@@ -1,4 +1,4 @@
-"""Écrans 02 à 05 et 07 du sprint 1 : Problème, Alternatives, Critères, Matrice, Résultats."""
+"""Core workflow and results screens: Problem, Alternatives, Criteria, Matrix, Results."""
 
 from __future__ import annotations
 
@@ -6,9 +6,10 @@ from typing import Any
 
 import numpy as np
 from PySide6.QtCore import QDate, QRectF, Qt
-from PySide6.QtGui import QBrush, QColor, QFont, QPainter, QPen
+from PySide6.QtGui import QBrush, QColor, QFont, QKeyEvent, QKeySequence, QPainter, QPen
 from PySide6.QtWidgets import (
     QAbstractItemView,
+    QApplication,
     QCheckBox,
     QComboBox,
     QDateEdit,
@@ -19,6 +20,7 @@ from PySide6.QtWidgets import (
     QLineEdit,
     QListWidget,
     QListWidgetItem,
+    QMenu,
     QMessageBox,
     QPlainTextEdit,
     QPushButton,
@@ -36,7 +38,16 @@ from mcda_app import theme
 from mcda_app.charts import RadarChart
 from mcda_app.controllers.project import ProjectController
 from mcda_app.icons import icon
-from mcda_app.views.common import Page, page_header, paint_rank, section_title
+from mcda_app.views.common import (
+    CollapsibleSection,
+    Page,
+    SummaryStrip,
+    page_header,
+    paint_rank,
+    section_title,
+    status_badge,
+    style_badge,
+)
 from mcda_app.views.models import AlternativesModel, CriteriaModel, MatrixModel
 from mcda_core.formatting import fr_number, parse_number
 from mcda_core.methods import MethodRegistry, MethodResult
@@ -46,9 +57,10 @@ from mcda_core.normalization import min_max
 from mcda_core.validation import Level, ValidationReport
 
 
-def _table(model: object) -> QTableView:
-    view = QTableView()
+def _table(model: object, view_cls: type[QTableView] = QTableView) -> QTableView:
+    view = view_cls()
     view.setModel(model)  # type: ignore[arg-type]
+    view.setAlternatingRowColors(True)
     view.verticalHeader().setDefaultSectionSize(30)
     view.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
     view.setEditTriggers(
@@ -59,60 +71,84 @@ def _table(model: object) -> QTableView:
     return view
 
 
+def _confirm(parent: QWidget, text: str) -> bool:
+    answer = QMessageBox.question(parent, "DeciCore", text)
+    return answer == QMessageBox.StandardButton.Yes
+
+
 # ---------------------------------------------------------------- 02 · Problème
 class ProblemPage(Page):
-    def __init__(self, controller: ProjectController) -> None:
+    def __init__(self, controller: ProjectController) -> None:  # noqa: PLR0915
         super().__init__()
         self.controller = controller
+        self.status_pill = status_badge("Brouillon", "neutral")
         self.layout_.addWidget(
             page_header(
-                "Problème", "Description générale. Ces champs apparaissent en tête du rapport."
+                "Définition du problème",
+                "Paramètres généraux et cadre décisionnel du projet.",
+                self.status_pill,
             )
         )
+
         form = QFormLayout()
-        form.setHorizontalSpacing(14)
+        form.setHorizontalSpacing(16)
         form.setVerticalSpacing(10)
         self.name = QLineEdit()
-        self.description = QPlainTextEdit()
-        self.description.setFixedHeight(150)  # description + provenance du jeu
+        self.name.setPlaceholderText("Nom du projet d'aide à la décision")
+        self.decision_maker = QLineEdit()
+        self.decision_maker.setPlaceholderText("Nom du décideur ou de l'équipe")
         self.date = QDateEdit()
         self.date.setCalendarPopup(True)
         self.date.setDisplayFormat("dd/MM/yyyy")
-        self.decision_maker = QLineEdit()
-        form.addRow("Nom", self.name)
-        form.addRow("Description", self.description)
-        form.addRow("Date", self.date)
-        form.addRow("Décideur", self.decision_maker)
-        kinds = QVBoxLayout()
-        kinds.setSpacing(2)
+        self.description = QPlainTextEdit()
+        self.description.setFixedHeight(74)
+        self.description.setPlaceholderText("Objectif décisionnel, périmètre ou source (optionnel)")
+
+        kinds_row = QHBoxLayout()
+        kinds_row.setSpacing(18)
         self.kind_buttons: dict[ProblemKind, QRadioButton] = {}
         for kind, label, detail in (
-            (ProblemKind.MULTICRITERIA, "Multicritère",
-             "Classer des alternatives selon plusieurs critères pondérés "
-             "(SAW, TOPSIS, AHP, ELECTRE II, PROMETHEE II)."),
-            (ProblemKind.UNCERTAINTY, "Décision dans l'incertitude",
-             "Matrice des gains sans probabilités (Wald, Maximax, Laplace, Hurwicz, Savage)."),
-            (ProblemKind.RISK, "Décision dans le risque",
-             "Probabilités connues : espérance mathématique, arbre de décision."),
-        ):  # fmt: skip
+            (
+                ProblemKind.MULTICRITERIA,
+                "Multicritère",
+                "Classer des alternatives selon plusieurs critères pondérés "
+                "(SAW, TOPSIS, AHP, ELECTRE II, PROMETHEE II).",
+            ),
+            (
+                ProblemKind.UNCERTAINTY,
+                "Incertitude",
+                "Matrice des gains sans probabilités (Wald, Maximax, Laplace, Hurwicz, Savage).",
+            ),
+            (
+                ProblemKind.RISK,
+                "Risque (arbre)",
+                "Probabilités connues : espérance mathématique et arbre de décision.",
+            ),
+        ):
             button = QRadioButton(label)
-            button.setStyleSheet("font-weight: 600")
             button.setToolTip(detail)
             self.kind_buttons[kind] = button
-            kinds.addWidget(button)
-            hint = QLabel(detail)
-            hint.setObjectName("sub")
-            hint.setWordWrap(True)
-            hint.setContentsMargins(24, 0, 0, 6)
-            kinds.addWidget(hint)
-        form.addRow("Type", kinds)
+            kinds_row.addWidget(button)
+        kinds_row.addStretch(1)
+
+        form.addRow("Nom du projet *", self.name)
+        form.addRow("Cadre décisionnel *", kinds_row)
+        form.addRow("Décideur", self.decision_maker)
+        form.addRow("Date", self.date)
+        form.addRow("Objectif / notes", self.description)
+
         wrapper = QWidget()
         wrapper.setLayout(form)
-        wrapper.setMaximumWidth(900)
+        wrapper.setMaximumWidth(860)
         self.layout_.addWidget(wrapper)
-        self.layout_.addWidget(section_title("Contenu du problème"))
+
+        self.layout_.addWidget(section_title("État du projet"))
+        self.strip = SummaryStrip()
+        self.layout_.addWidget(self.strip)
+
         self.summary = QLabel()
         self.summary.setTextFormat(Qt.TextFormat.RichText)
+        self.summary.setObjectName("sub")
         self.layout_.addWidget(self.summary)
         self.layout_.addStretch(1)
 
@@ -158,40 +194,49 @@ class ProblemPage(Page):
         c, p = self.controller, self.controller.problem
         filled = sum(p.filled_count(row) for row in range(len(p.alternatives)))
         total = len(p.alternatives) * len(p.criteria)
-        n_max = sum(1 for criterion in p.criteria if criterion.direction == Direction.MAX)
-        missing = [i.message for i in c.report.by_code("V-03")]
-        names = ", ".join(a.name for a in p.alternatives[:6])
-        if len(p.alternatives) > 6:  # noqa: PLR2004
-            names += ", …"
-        weighting, weighting_detail = "Saisie directe", f"Σ = {fr_number(p.weights.sum(), 3)}"
+        missing = c.report.by_code("V-03")
+        errors = sum(1 for i in c.report.issues if i.level == Level.BLOCKING)
+
+        if len(p.alternatives) < 2 and len(p.criteria) < 2:
+            style_badge(self.status_pill, "Brouillon", "neutral")
+        elif errors > 0:
+            style_badge(self.status_pill, f"Données invalides ({errors})", "error")
+        elif c.results:
+            style_badge(self.status_pill, "Analyse terminée", "ok")
+        else:
+            style_badge(self.status_pill, "Prêt pour l'analyse", "info")
+
+        weighting = "AHP" if c.ahp_pairwise is not None else "Directe"
         if c.ahp_pairwise is not None:
-            weighting = "AHP"
-            weighting_detail = f"CR = {fr_number(priorities(c.ahp_pairwise, c.ahp_method)[3], 3)}"
-        last = (
-            (f"{c.last_run:%d/%m/%Y %H:%M}", f"{len(c.results)} méthode(s)")
+            cr = priorities(c.ahp_pairwise, c.ahp_method)[3]
+            w_detail = f"AHP (CR {fr_number(cr, 3)})"
+        else:
+            w_detail = f"{weighting} (Σ {fr_number(p.weights.sum(), 2)})"
+
+        last_val = (
+            f"{c.last_run:%d/%m/%Y %H:%M} ({len(c.results)})"
             if c.results and c.last_run
-            else ("—", "aucun calcul depuis l'ouverture")
+            else "Non exécutée"
         )
-        missing_text = ("Manque : " + "; ".join(missing[:2])) if missing else "complète"
-        rows = (
-            ("Alternatives", str(len(p.alternatives)), names, theme.MUTED),
-            ("Critères", str(len(p.criteria)),
-             f"{n_max} à maximiser, {len(p.criteria) - n_max} à minimiser", theme.MUTED),
-            ("Valeurs renseignées", f"{filled} / {total}", missing_text,
-             theme.ERROR if missing else theme.OK),
-            ("Pondération", weighting, weighting_detail, theme.MUTED),
-            ("Dernier calcul", last[0], last[1], theme.MUTED),
-        )  # fmt: skip
-        body = "".join(
-            f"<tr><td style='padding:6px 12px;border-bottom:1px solid #e4e4de'>{label}</td>"
-            f"<td style='padding:6px 12px;border-bottom:1px solid #e4e4de'><b>{value}</b></td>"
-            f"<td style='padding:6px 12px;border-bottom:1px solid #e4e4de;color:{color}'>"
-            f"{detail}</td></tr>"
-            for label, value, detail, color in rows
+        self.strip.set_metrics(
+            [
+                ("Alternatives", str(len(p.alternatives)), theme.TEXT),
+                ("Critères", str(len(p.criteria)), theme.TEXT),
+                (
+                    "Matrice",
+                    f"{filled} / {total}",
+                    theme.ERROR if missing else theme.OK,
+                ),
+                ("Pondération", w_detail, theme.TEXT),
+                ("Dernier calcul", last_val, theme.MUTED),
+            ]
         )
-        self.summary.setText(
-            f"<table cellspacing='0' style='border:1px solid #dcdcd5' width='100%'>{body}</table>"
-        )
+        if missing:
+            self.summary.setText(
+                f"Valeurs manquantes : {'; '.join(i.message for i in missing[:3])}"
+            )
+        else:
+            self.summary.setText("")
 
 
 # ---------------------------------------------------------------- 03 · Alternatives
@@ -201,13 +246,14 @@ class AlternativesPage(Page):
         self.controller = controller
         add = QPushButton(icon("plus", "#ffffff"), "Ajouter")
         add.setObjectName("primary")
+        dup = QPushButton(icon("copy"), "Dupliquer")
         remove = QPushButton(icon("trash"), "Supprimer")
         self.layout_.addWidget(
             page_header(
                 "Alternatives",
-                "Les options comparées. Double-cliquez sur un nom ou une description "
-                "pour le modifier.",
+                "Options évaluées. Double-cliquez sur une cellule pour renommer ou décrire.",
                 remove,
+                dup,
                 add,
             )
         )
@@ -216,7 +262,24 @@ class AlternativesPage(Page):
         self.view.setColumnWidth(1, 220)
         self.layout_.addWidget(self.view)
         add.clicked.connect(controller.new_alternative)
+        dup.clicked.connect(self._duplicate)
         remove.clicked.connect(self._remove)
+
+    def _duplicate(self) -> None:
+        rows = sorted({i.row() for i in self.view.selectionModel().selectedRows()})
+        if not rows:
+            return
+        src = self.controller.problem.alternatives[rows[0]]
+        new_id = self.controller.new_alternative()
+        if new_id is None:
+            return
+        self.controller.rename_alternative(
+            new_id, name=f"{src.name} (copie)", description=src.description
+        )
+        for c in self.controller.problem.criteria:
+            val = self.controller.problem.get_value(src.id, c.id)
+            if not np.isnan(val):
+                self.controller.set_value(new_id, c.id, float(val))
 
     def _remove(self) -> None:
         rows = {i.row() for i in self.view.selectionModel().selectedRows()}
@@ -226,11 +289,6 @@ class AlternativesPage(Page):
         if _confirm(self, f"Supprimer {len(codes)} alternative(s) et leurs valeurs ?"):
             for code in codes:
                 self.controller.remove_alternative(code)
-
-
-def _confirm(parent: QWidget, text: str) -> bool:
-    answer = QMessageBox.question(parent, "DeciCore", text)
-    return answer == QMessageBox.StandardButton.Yes
 
 
 # ---------------------------------------------------------------- 04 · Critères
@@ -245,7 +303,7 @@ class CriteriaPage(Page):
         self.layout_.addWidget(
             page_header(
                 "Critères",
-                "Points de vue d'évaluation. Le sens et le type se règlent sous le tableau.",
+                "Critères d'évaluation, sens de préférence, unités et poids.",
                 normalize,
                 remove,
                 add,
@@ -255,24 +313,26 @@ class CriteriaPage(Page):
         self.view = _table(CriteriaModel(controller))
         self.view.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
         splitter.addWidget(self.view)
+
         editor = QWidget()
         form = QFormLayout(editor)
+        form.setContentsMargins(0, 8, 0, 0)
         self.direction = QComboBox()
-        self.direction.addItems(["↑ Maximiser", "↓ Minimiser"])
+        self.direction.addItems(["↑ Maximiser (bénéfice)", "↓ Minimiser (coût)"])
         self.scale = QLineEdit()
-        self.scale.setPlaceholderText("Ex. Faible=2; Moyen=3; Bon=4 (vide = quantitatif)")
+        self.scale.setPlaceholderText("Ex. Faible=2; Moyen=3; Bon=4 (laisser vide si quantitatif)")
         self.weight_sum = QLabel()
         form.addRow(section_title("Critère sélectionné"))
-        form.addRow("Sens", self.direction)
+        form.addRow("Sens de préférence", self.direction)
         form.addRow("Échelle qualitative", self.scale)
         form.addRow("Somme des poids", self.weight_sum)
         splitter.addWidget(editor)
+        splitter.setSizes([380, 140])
         self.layout_.addWidget(splitter)
 
         add.clicked.connect(controller.new_criterion)
         remove.clicked.connect(self._remove)
         normalize.clicked.connect(controller.normalize_weights)
-        # le modèle est réinitialisé, jamais remplacé : la sélection garde ce branchement unique
         self.view.selectionModel().currentRowChanged.connect(lambda *_: self._load_selected())
         controller.structure_changed.connect(self._load_selected)
         self.direction.activated.connect(self._apply_direction)
@@ -340,40 +400,129 @@ class CriteriaPage(Page):
 ISSUE_ICONS = {
     Level.BLOCKING: ("err", theme.ERROR),
     Level.WARNING: ("warn", theme.WARNING),
-    Level.INFO: ("info", "#1f4e9e"),
+    Level.INFO: ("info", theme.INFO),
 }
+
+
+class MatrixTableView(QTableView):
+    """QTableView with clipboard copy/paste, Delete-to-clear, and context menu."""
+
+    def __init__(self, controller: ProjectController) -> None:
+        super().__init__()
+        self.controller = controller
+        self.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self.customContextMenuRequested.connect(self._context_menu)
+
+    def keyPressEvent(self, event: QKeyEvent) -> None:  # noqa: N802
+        if event.matches(QKeySequence.StandardKey.Copy):
+            self.copy_selection()
+            return
+        if event.matches(QKeySequence.StandardKey.Paste):
+            self.paste_at_cursor()
+            return
+        if (
+            event.key() in (Qt.Key.Key_Delete, Qt.Key.Key_Backspace)
+            and self.state() != QAbstractItemView.State.EditingState
+        ):
+            self.clear_selection()
+            return
+        super().keyPressEvent(event)
+
+    def copy_selection(self) -> None:
+        indexes = self.selectedIndexes()
+        if not indexes:
+            return
+        rows = sorted({i.row() for i in indexes})
+        cols = sorted({i.column() for i in indexes})
+        model = self.model()
+        lines = []
+        for r in rows:
+            vals = []
+            for c in cols:
+                idx = model.index(r, c)
+                vals.append(str(model.data(idx, Qt.ItemDataRole.EditRole) or ""))
+            lines.append("\t".join(vals))
+        QApplication.clipboard().setText("\n".join(lines))
+
+    def paste_at_cursor(self) -> None:
+        text = QApplication.clipboard().text()
+        if not text:
+            return
+        start = self.currentIndex()
+        if not start.isValid():
+            return
+        model = self.model()
+        for dr, line in enumerate(text.splitlines()):
+            r = start.row() + dr
+            if r >= model.rowCount():
+                break
+            for dc, cell_text in enumerate(line.split("\t")):
+                c = start.column() + dc
+                if c >= model.columnCount():
+                    break
+                model.setData(model.index(r, c), cell_text, Qt.ItemDataRole.EditRole)
+
+    def clear_selection(self) -> None:
+        model = self.model()
+        for idx in self.selectedIndexes():
+            model.setData(idx, "", Qt.ItemDataRole.EditRole)
+
+    def _context_menu(self, pos: Any) -> None:
+        menu = QMenu(self)
+        menu.addAction("Copier (Ctrl+C)", self.copy_selection)
+        menu.addAction("Coller (Ctrl+V)", self.paste_at_cursor)
+        menu.addAction("Effacer la sélection (Suppr)", self.clear_selection)
+        menu.exec(self.viewport().mapToGlobal(pos))
 
 
 class MatrixPage(Page):
     def __init__(self, controller: ProjectController) -> None:
         super().__init__()
         self.controller = controller
+        validate_btn = QPushButton(icon("check"), "Vérifier")
+        validate_btn.clicked.connect(controller.validate)
         self.layout_.addWidget(
             page_header(
                 "Matrice de décision",
-                "Saisissez les performances (nombre ou libellé de l'échelle). "
-                "Double-cliquez sur un problème pour aller à la cellule.",
+                "Saisie directe, copier-coller (Ctrl+C / Ctrl+V) et validation en temps réel.",
+                validate_btn,
             )
         )
+        self.strip = SummaryStrip()
+        self.layout_.addWidget(self.strip)
+
         splitter = QSplitter(Qt.Orientation.Vertical)
         self.model = MatrixModel(controller)
-        self.view = _table(self.model)
+        self.view = MatrixTableView(controller)
+        self.view.setModel(self.model)
+        self.view.setAlternatingRowColors(True)
+        self.view.verticalHeader().setDefaultSectionSize(32)
         self.view.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectItems)
+        self.view.setEditTriggers(
+            QAbstractItemView.EditTrigger.DoubleClicked
+            | QAbstractItemView.EditTrigger.EditKeyPressed
+            | QAbstractItemView.EditTrigger.AnyKeyPressed
+        )
         self.view.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
-        self.view.horizontalHeader().setMinimumHeight(46)
+        self.view.horizontalHeader().setMinimumHeight(48)
         splitter.addWidget(self.view)
+
         box = QWidget()
         lay = QVBoxLayout(box)
         lay.setContentsMargins(0, 8, 0, 0)
+        lay.setSpacing(6)
         self.count = QLabel()
         lay.addWidget(self.count)
         self.problems = QListWidget()
         self.problems.setObjectName("problems")
         lay.addWidget(self.problems)
         splitter.addWidget(box)
-        splitter.setSizes([420, 180])
-        self.layout_.addWidget(splitter)
+        splitter.setSizes([460, 150])
+        self.layout_.addWidget(splitter, 1)
+
         controller.validation_changed.connect(self.show_report)
+        controller.problem_changed.connect(lambda: self.show_report(controller.report))
+        self.problems.itemClicked.connect(self._goto)
         self.problems.itemDoubleClicked.connect(self._goto)
         self.show_report(controller.report)
 
@@ -386,10 +535,33 @@ class MatrixPage(Page):
             item = QListWidgetItem(icon(name, color), f"{issue.code}   {issue.message}")
             item.setData(Qt.ItemDataRole.UserRole, (issue.alternative_id, issue.criterion_id))
             self.problems.addItem(item)
+
+        p = self.controller.problem
+        filled = sum(p.filled_count(r) for r in range(len(p.alternatives)))
+        total = len(p.alternatives) * len(p.criteria)
+        self.strip.set_metrics(
+            [
+                (
+                    "Erreurs",
+                    str(counts[Level.BLOCKING]),
+                    theme.ERROR if counts[Level.BLOCKING] else theme.OK,
+                ),
+                (
+                    "Avertissements",
+                    str(counts[Level.WARNING]),
+                    theme.WARNING if counts[Level.WARNING] else theme.MUTED,
+                ),
+                (
+                    "Cellules valides",
+                    f"{filled} / {total}",
+                    theme.OK if filled == total and total > 0 else theme.TEXT,
+                ),
+            ]
+        )
         self.count.setText(
-            f"<b>Problèmes</b> &nbsp; <span style='color:{theme.MUTED}'>"
+            f"<b>Journal de validation</b> &nbsp; <span style='color:{theme.MUTED}'>"
             f"{counts[Level.BLOCKING]} erreur(s) · {counts[Level.WARNING]} avertissement(s) · "
-            f"{counts[Level.INFO]} information(s)</span>"
+            f"{counts[Level.INFO]} info(s) — cliquez sur une ligne pour atteindre la cellule</span>"
         )
 
     def _goto(self, item: QListWidgetItem) -> None:
@@ -406,7 +578,7 @@ class MatrixPage(Page):
 
 # ---------------------------------------------------------------- 07 · Résultats
 class BarChart(QWidget):
-    """Barres horizontales des scores d'une méthode (dessin Qt, sans dépendance web)."""
+    """Barres horizontales des scores d'une méthode (dessin Qt natif)."""
 
     def __init__(self) -> None:
         super().__init__()
@@ -426,10 +598,10 @@ class BarChart(QWidget):
     def paintEvent(self, _event: object) -> None:  # noqa: N802
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        painter.setFont(QFont(theme.UI_FONT, 9))
+        painter.setFont(QFont(theme.UI_FONT_FALLBACK, 9))
         if not self.items:
             painter.setPen(QColor(theme.MUTED))
-            painter.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter, "Lancez les méthodes.")
+            painter.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter, "Lancez les méthodes (F5).")
             return
         left, top, row_h = 130.0, 26.0, min(34.0, (self.height() - 36) / len(self.items))
         width = self.width() - left - 70
@@ -447,7 +619,7 @@ class BarChart(QWidget):
             painter.setPen(QColor(theme.TEXT))
             painter.drawText(QRectF(0, y, left - 8, row_h * 0.7), Qt.AlignmentFlag.AlignRight, name)
             painter.setPen(Qt.PenStyle.NoPen)
-            color = theme.MARINE if i == 0 else theme.PERVENCHE if value >= 0 else theme.COPPER
+            color = theme.PRIMARY if i == 0 else theme.PERVENCHE if value >= 0 else theme.COPPER
             painter.setBrush(QBrush(QColor(color)))
             x_value = left + (value - low) / span * width
             painter.drawRect(QRectF(min(zero, x_value), y + 2, abs(x_value - zero), row_h * 0.55))
@@ -477,15 +649,16 @@ class ResultsPage(Page):
         super().__init__()
         self.controller = controller
         self.checks: dict[str, QCheckBox] = {}
-        run = QPushButton(icon("play", "#ffffff"), "Lancer les méthodes")
+        run = QPushButton(icon("play", "#ffffff"), "Lancer l'analyse")
         run.setObjectName("primary")
         run.setToolTip("Calcule les méthodes cochées (F5)")
         self.layout_.addWidget(
-            page_header("Résultats", "Rangs par méthode (1 = meilleur) et étapes de calcul.", run)
+            page_header("Résultats", "Synthèse décisionnelle, classements et graphiques.", run)
         )
-        self.run_info = QLabel()
-        self.run_info.setObjectName("sub")
+
+        # Method selection strip
         row = QHBoxLayout()
+        row.setSpacing(12)
         for name in MethodRegistry.names():
             box = QCheckBox(name)
             box.setChecked(True)
@@ -493,15 +666,23 @@ class ResultsPage(Page):
             row.addWidget(box)
         row.addStretch(1)
         self.layout_.addLayout(row)
+
+        # Compact decision summary strip
+        self.summary_strip = SummaryStrip()
+        self.layout_.addWidget(self.summary_strip)
+        self.run_info = QLabel()
+        self.run_info.setObjectName("sub")
         self.layout_.addWidget(self.run_info)
 
+        # Primary analytical view: Ranking Table + Visualizations
         top = QSplitter(Qt.Orientation.Horizontal)
         top.setChildrenCollapsible(False)
         self.ranks = QTableWidget()
         self.ranks.verticalHeader().setVisible(False)
+        self.ranks.setAlternatingRowColors(True)
         self.ranks.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.ranks.setAccessibleName("Rangs par méthode")
-        self.ranks.setMinimumWidth(320)
+        self.ranks.setMinimumWidth(340)
         top.addWidget(self.ranks)
         charts = self._build_charts()
         top.addWidget(charts)
@@ -509,6 +690,7 @@ class ResultsPage(Page):
         top.setStretchFactor(1, 2)
         self.layout_.addWidget(top, 3)
 
+        # Collapsible calculation details (hidden by default)
         self._build_steps()
 
         run.clicked.connect(self.run)
@@ -518,35 +700,40 @@ class ResultsPage(Page):
         self.show_results([])
 
     def _build_steps(self) -> None:
-        """Étapes de calcul (au choix) et journal « Sortie » du dernier calcul."""
+        details = QWidget()
+        lay = QVBoxLayout(details)
+        lay.setContentsMargins(0, 4, 0, 0)
+        lay.setSpacing(8)
         steps_row = QHBoxLayout()
-        steps_row.addWidget(section_title("Étapes de calcul"))
+        steps_row.addWidget(section_title("Matrice / vecteur intermédiaire"))
         self.step_choice = QComboBox()
         steps_row.addWidget(self.step_choice, 1)
-        self.layout_.addLayout(steps_row)
+        lay.addLayout(steps_row)
         self.steps = QTableWidget()
         self.steps.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        self.steps.setMinimumHeight(170)
         steps_header = self.steps.horizontalHeader()
         steps_header.setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
-        steps_header.setStretchLastSection(True)  # en-têtes lisibles en entier
-        self.layout_.addWidget(self.steps, 2)
-        self.layout_.addWidget(section_title("Sortie"))
+        steps_header.setStretchLastSection(True)
+        lay.addWidget(self.steps)
+        lay.addWidget(section_title("Journal d'exécution"))
         self.console = QPlainTextEdit()
         self.console.setReadOnly(True)
         self.console.setObjectName("console")
-        self.console.setMaximumHeight(130)
+        self.console.setMaximumHeight(120)
         self.console.setAccessibleName("Journal du dernier calcul")
-        self.layout_.addWidget(self.console)
+        lay.addWidget(self.console)
+        self.details_section = CollapsibleSection("Détails de calcul", details, expanded=False)
+        self.layout_.addWidget(self.details_section)
 
     def _build_charts(self) -> QTabWidget:
-        """Onglets « Scores » (barres d'une méthode au choix) et « Profils » (radar)."""
         charts = QTabWidget()
         charts.setMinimumWidth(320)
         scores = QWidget()
         scores_layout = QVBoxLayout(scores)
-        scores_layout.setContentsMargins(6, 6, 6, 6)
+        scores_layout.setContentsMargins(8, 8, 8, 8)
         chooser = QHBoxLayout()
-        chooser.addWidget(QLabel("Méthode affichée"))
+        chooser.addWidget(QLabel("Méthode"))
         self.chart_method = QComboBox()
         self.chart_method.setAccessibleName("Méthode affichée dans le graphique des scores")
         chooser.addWidget(self.chart_method, 1)
@@ -583,21 +770,27 @@ class ResultsPage(Page):
             headers.append("Rang moyen")
         self.ranks.clear()
         self.ranks.setColumnCount(len(headers))
-        # en-têtes longs sur deux lignes (« PROMETHEE / II ») : la table tient dans sa largeur
         self.ranks.setHorizontalHeaderLabels(
             [h.replace(" ", "\n", 1) if len(h) > 8 else h for h in headers]  # noqa: PLR2004
         )
         header = self.ranks.horizontalHeader()
         header.setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
-        header.setStretchLastSection(True)  # en-têtes sur deux lignes : tout tient en largeur
+        header.setStretchLastSection(True)
         header.setMinimumSectionSize(56)
-        mean_rank = {
-            a.id: float(np.mean([r.rank_of(a.id) for r in results])) for a in p.alternatives
-        } if results else {}  # fmt: skip
+        mean_rank = (
+            {a.id: float(np.mean([r.rank_of(a.id) for r in results])) for a in p.alternatives}
+            if results
+            else {}
+        )
         ordered = sorted(p.alternatives, key=lambda a: mean_rank[a.id]) if results else []
         self.ranks.setRowCount(len(ordered))
         for i, alt in enumerate(ordered):
-            self.ranks.setItem(i, 0, QTableWidgetItem(alt.name))
+            name_item = QTableWidgetItem(alt.name)
+            if i == 0:
+                font = name_item.font()
+                font.setBold(True)
+                name_item.setFont(font)
+            self.ranks.setItem(i, 0, name_item)
             for j, result in enumerate(results, 1):
                 rank = result.rank_of(alt.id)
                 item = QTableWidgetItem(str(rank))
@@ -607,6 +800,8 @@ class ResultsPage(Page):
             mean_item = QTableWidgetItem(fr_number(mean_rank[alt.id], 2))
             mean_item.setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
             self.ranks.setItem(i, len(headers) - 1, mean_item)
+
+        self._update_summary_strip(results, ordered)
         self.chart_method.blockSignals(True)
         current = self.chart_method.currentText()
         self.chart_method.clear()
@@ -625,6 +820,35 @@ class ResultsPage(Page):
         self.step_choice.blockSignals(False)
         self._show_step()
 
+    def _update_summary_strip(self, results: list[MethodResult], ordered: list[Any]) -> None:
+        c = self.controller
+        if not results or not ordered:
+            self.summary_strip.set_metrics(
+                [
+                    ("Meilleure alternative", "—", theme.MUTED),
+                    ("Méthodes exécutées", "0", theme.MUTED),
+                    ("Accord (Kendall W)", "—", theme.MUTED),
+                    ("Validité", "En attente de calcul", theme.MUTED),
+                ]
+            )
+            return
+        best = ordered[0].name
+        cons = c.consensus
+        kendall_txt = "—"
+        if cons is not None and len(cons.methods) >= 2:
+            off = ~np.eye(len(cons.methods), dtype=bool)
+            kendall_txt = f"τ = {fr_number(float(cons.agreement[off].mean()), 2)}"
+        validity = "Valide" if not c.report.is_blocking else "Invalide"
+        val_color = theme.OK if not c.report.is_blocking else theme.ERROR
+        self.summary_strip.set_metrics(
+            [
+                ("Meilleure alternative", best, theme.PRIMARY),
+                ("Méthodes exécutées", str(len(results)), theme.TEXT),
+                ("Accord moyen", kendall_txt, theme.TEXT),
+                ("Données", validity, val_color),
+            ]
+        )
+
     def _show_chart(self) -> None:
         results = self.controller.results
         names = {a.id: a.name for a in self.controller.problem.alternatives}
@@ -635,7 +859,7 @@ class ResultsPage(Page):
         c = self.controller
         if not results or c.last_run is None:
             self.run_info.setText(
-                "Aucun calcul : cochez les méthodes puis « Lancer les méthodes »."
+                "Aucun résultat actif : cochez les méthodes puis « Lancer l'analyse » (F5)."
             )
             self.console.setPlainText("")
             return
@@ -653,7 +877,6 @@ class ResultsPage(Page):
         self.console.appendHtml("<br>".join(line.replace(" ", "&nbsp;") for line in lines))
 
     def _show_radar(self, results: list[MethodResult]) -> None:
-        """Profils min-max (1 = meilleure valeur du critère), mieux classées d'abord."""
         p = self.controller.problem
         matrix = p.matrix
         if not results or np.isnan(matrix).any():
@@ -661,9 +884,12 @@ class ResultsPage(Page):
             return
         mean = [np.mean([r.rank_of(a) for r in results]) for a in p.alternative_ids]
         order = [int(i) for i in np.argsort(mean, kind="stable")]
-        self.radar.show_profiles([c.name for c in p.criteria],
-                                 [a.name for a in p.alternatives],
-                                 min_max(matrix, p.directions), order)  # fmt: skip
+        self.radar.show_profiles(
+            [c.name for c in p.criteria],
+            [a.name for a in p.alternatives],
+            min_max(matrix, p.directions),
+            order,
+        )
 
     def _show_step(self) -> None:
         data = self.step_choice.currentData()

@@ -140,18 +140,27 @@ class MatrixModel(_ControllerModel):
             return None
         if orientation == Qt.Orientation.Horizontal:
             c = p.criteria[section]
-            arrow = "↑" if c.direction == Direction.MAX else "↓"
-            return f"{c.name}\n{arrow} {c.unit}".rstrip()
+            direction = "Maximiser" if c.direction == Direction.MAX else "Minimiser"
+            meta = f"{direction} · {c.unit}" if c.unit else direction
+            return f"{c.name}\n{meta}"
         return p.alternatives[section].name
 
     def flags(self, index: Index) -> Qt.ItemFlag:
         return EDITABLE
 
-    def data(self, index: Index, role: int = Qt.ItemDataRole.DisplayRole) -> Any:  # noqa: PLR0911
+    def data(self, index: Index, role: int = Qt.ItemDataRole.DisplayRole) -> Any:  # noqa: PLR0911, PLR0912
         p = self.controller.problem
         criterion = p.criteria[index.column()]
         value = p.value_at(index.row(), index.column())
-        if role in (Qt.ItemDataRole.DisplayRole, Qt.ItemDataRole.EditRole):
+        if role == Qt.ItemDataRole.DisplayRole:
+            if math.isnan(value):
+                return "—"
+            if criterion.scale:
+                for label, score in criterion.scale.items():
+                    if score == value:
+                        return label
+            return fr_number(value)
+        if role == Qt.ItemDataRole.EditRole:
             if math.isnan(value):
                 return ""
             if criterion.scale:
@@ -160,17 +169,21 @@ class MatrixModel(_ControllerModel):
                         return label
             return fr_number(value)
         if role == Qt.ItemDataRole.TextAlignmentRole:
+            if math.isnan(value):
+                return int(Qt.AlignmentFlag.AlignCenter)
             return int(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
         if role == Qt.ItemDataRole.FontRole:
             font = QFont(theme.MONO_FONT)
             font.setStyleHint(QFont.StyleHint.Monospace)
             return font
+        if role == Qt.ItemDataRole.ForegroundRole and math.isnan(value):
+            return QBrush(QColor(theme.ERROR))
         if role == Qt.ItemDataRole.BackgroundRole:
             level = self._issue_level(index.row(), index.column())
             if level == "BLOQUANT":
-                return QBrush(QColor("#fdecec"))
+                return QBrush(QColor(theme.ERROR_BG))
             if level == "AVERTISSEMENT":
-                return QBrush(QColor("#fff6e0"))
+                return QBrush(QColor(theme.WARNING_BG))
         if role == Qt.ItemDataRole.ToolTipRole:
             return "\n".join(i.message for i in self._issues(index.row(), index.column())) or None
         return None
